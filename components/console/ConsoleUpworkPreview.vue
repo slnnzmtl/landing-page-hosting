@@ -28,12 +28,12 @@ import { upwork } from '~/data/console-homepage'
           <span>Administrator certification</span>
           <span class="whitespace-nowrap font-semibold text-console-mint">✓ Verified</span>
         </div>
-        <div class="flex items-center justify-between gap-3 rounded-lg border border-dashed border-console-mint px-3 py-2.5">
+        <div class="flex items-center justify-between gap-3 rounded-lg border border-dashed border-console-strong px-3 py-2.5">
           <span>
             <span class="block">Developer certification</span>
             <span class="text-console-muted">Eligible to claim</span>
           </span>
-          <span class="whitespace-nowrap rounded-lg bg-console-mint px-3.5 py-[7px] font-semibold text-console-mint-ink">Claim credential</span>
+          <span class="whitespace-nowrap text-console-muted">Not claimed yet</span>
         </div>
       </div>
     </div>

@@ -6,6 +6,11 @@ import { isNavItemActive, parseAppLink, splitSiteNav } from '~/utils/app-link'
 import { activeSection, scrollHomeToTop, scrollToAnchor } from '~/utils/silent-hash'
 import CaseMobileNav from '~/domains/cases/components/CaseMobileNav.vue'
 
+const props = defineProps<{
+  /** Show only the desktop column, for pages that bring their own phone and tablet menu. */
+  railOnly?: boolean
+}>()
+
 const router = useRouter()
 const { interactiveTransition, linkFocus, outboundAttrs } = useHomepageUi()
 const { data: portfolio } = await usePortfolio()
@@ -215,7 +220,7 @@ function linkClass(item: NavItem, variant: 'overlay' | 'rail') {
     <CaseMobileNav :sections="currentCase.sections" />
   </div>
   <div
-    v-else
+    v-else-if="!props.railOnly"
     class="contents xl:hidden"
   >
     <button

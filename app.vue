@@ -6,14 +6,16 @@ const showSiteChrome = computed(() => {
   return !path.startsWith('/survey') && !path.startsWith('/service')
 })
 
-/** The Console homepage brings its own header, so the floating sidebar and star backdrop stay off there. */
-const showSidebar = computed(() => showSiteChrome.value && route.path !== '/')
+const isHome = computed(() => route.path === '/')
 </script>
 
 <template>
   <div
     class="relative grid min-h-screen w-full grid-cols-[minmax(0,1fr)] bg-black"
-    :class="showSidebar ? 'xl:grid-cols-[10rem_minmax(0,1fr)]' : ''"
+    :class="[
+      showSiteChrome ? 'xl:grid-cols-[10rem_minmax(0,1fr)]' : '',
+      isHome ? 'font-geist' : '',
+    ]"
   >
     <a
       href="#main-content"
@@ -22,15 +24,16 @@ const showSidebar = computed(() => showSiteChrome.value && route.path !== '/')
       Skip to main content
     </a>
     <StarBackdrop
-      v-if="showSidebar"
+      v-if="showSiteChrome"
     />
-    <AppSidebar v-if="showSidebar" />
+    <!-- The homepage header already holds the phone and tablet menu. -->
+    <AppSidebar v-if="showSiteChrome" :rail-only="isHome" />
     <main
       id="main-content"
       class="app row-start-1 min-w-0 mx-auto bg-transparent"
       :class="[
-        showSidebar ? 'col-start-1 xl:col-start-2' : 'col-start-1',
-        route.path === '/' ? 'w-full' : 'max-w-[1260px]',
+        showSiteChrome ? 'col-start-1 xl:col-start-2' : 'col-start-1',
+        isHome ? 'w-full' : 'max-w-[1260px]',
       ]"
       tabindex="-1"
     >

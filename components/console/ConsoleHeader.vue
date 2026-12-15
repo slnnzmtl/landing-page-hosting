@@ -29,6 +29,7 @@ function closeMenu() {
         :key="item.href"
         :href="item.href"
         class="inline-flex min-h-11 items-center text-console-soft no-underline hover:text-console-mint"
+        :class="item.href.startsWith('#') ? '' : 'xl:hidden'"
       >
         {{ item.label }}
       </AppLink>

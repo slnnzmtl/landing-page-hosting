@@ -7,6 +7,8 @@
  * Upwork specifics, recommendation permission) are deliberately absent.
  */
 
+import type { BookingState } from '~/utils/booking-demo'
+
 export const CONTACT_EMAIL = 'kazanskydaniel@gmail.com'
 export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}?subject=Project%20inquiry`
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/daniel-kazansky/'
@@ -17,6 +19,13 @@ export const consoleSeo = {
   title: 'Daniel Kazansky | Senior Product Engineer · SaaS & AI',
   description:
     'I build SaaS features and AI assistants. Senior product engineer: credentials at Upwork, merchant onboarding at Subbly, and Conciera, a chat and voice receptionist for clinics.',
+}
+
+export const consoleOgImage = {
+  src: '/brand/og-home.png',
+  alt: 'Daniel Kazansky, Senior Product Engineer. I build SaaS features and AI assistants.',
+  width: 1200,
+  height: 630,
 }
 
 export interface ConsoleLink {
@@ -68,6 +77,10 @@ export const conciera = {
   intro:
     'I’m building Conciera with a team. Try changing the requested day before confirming a visit. The chat and clinic diary use fictional data.',
   evaluationNote: 'Conciera’s December 2026 evaluation set contains 139 hand-written conversation cases.',
+  stills: [
+    { caption: 'Before · Thursday requested, nothing booked', state: { step: 'ask', time: null } },
+    { caption: 'After · Friday booked once, Thursday open again', state: { step: 'friday', time: '2:00 pm' } },
+  ] satisfies Array<{ caption: string, state: BookingState }>,
   earlierKicker: 'Earlier clinic project · Telegram and EspoCRM',
   started: {
     title: 'Where it started',
@@ -149,7 +162,7 @@ export const tools = {
   soundcloud: {
     title: 'SoundCloud UI Toolkit',
     body: 'A Chrome extension that enlarges and restyles the SoundCloud layout.',
-    stats: '187 users · 4.9/5 from 7 ratings · Chrome Web Store, 15 Dec 2026',
+    availability: 'Free on the Chrome Web Store',
     before: {
       src: `${SC}/before-default-layout-960w.webp`,
       srcset: `${SC}/before-default-layout-600w.webp 600w, ${SC}/before-default-layout-960w.webp 960w`,
@@ -181,7 +194,7 @@ export const tools = {
     title: 'Directus Website Builder',
     body: 'Editors can publish multilingual pages without asking a developer to redeploy the site for each copy change.',
     illustrationAlt:
-      'Illustration of a content editor with English, German and Spanish tabs, a page title field and a Publish button, marked live without a redeploy',
+      'Illustration of a content editor with English, German and Spanish tabs, a page title field and a published status, marked live without a redeploy',
     link: { label: 'Directus Website Builder repository on GitHub', href: 'https://github.com/slnnzmtl/directus-website-builder' },
   },
 }

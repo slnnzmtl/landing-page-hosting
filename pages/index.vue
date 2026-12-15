@@ -9,6 +9,7 @@ import {
   LINKEDIN_URL,
   conciera,
   consoleHero,
+  consoleOgImage,
   consoleSeo,
   contact,
   employers,
@@ -21,12 +22,13 @@ import {
 } from '~/data/console-homepage'
 
 useHashScroll()
+useContactHashRoute()
 
 const portfolio = await requirePortfolio()
 const home = portfolio.homepage
 const siteUrl = resolveSiteUrl(useRuntimeConfig().public.siteUrl as string)
 usePageSeo(
-  homepageSeo(siteUrl, { ...home, seoTitle: consoleSeo.title, seoDescription: consoleSeo.description }),
+  homepageSeo(siteUrl, { ...home, seoTitle: consoleSeo.title, seoDescription: consoleSeo.description, ogImage: consoleOgImage }),
   home.siteName,
 )
 
@@ -39,7 +41,7 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
 </script>
 
 <template>
-  <div class="console min-h-screen w-full bg-console-bg font-geist text-base leading-[1.55] text-console-text antialiased">
+  <div class="console relative z-10 min-h-screen w-full font-geist text-base leading-[1.55] text-console-text antialiased">
     <div class="mx-auto max-w-[1200px] md:border-x md:border-console-line">
       <ConsoleHeader />
 
@@ -84,7 +86,7 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
             Previously
           </p>
         </div>
-        <div class="grid min-w-0 flex-[999_1_560px] grid-cols-1 gap-x-6 gap-y-3.5 p-5 md:grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] md:gap-y-5 md:border-l md:border-console-line md:px-8 md:py-6">
+        <div class="grid min-w-0 flex-[999_1_560px] grid-cols-1 gap-x-6 gap-y-3.5 p-5 md:grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] md:gap-y-5 md:border-l md:border-console-line md:px-8 md:py-6">
           <div v-for="employer in employers" :key="employer.name" class="flex items-center gap-3">
             <img
               :src="employer.logo"
@@ -112,6 +114,8 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
         label="Work"
         rail-class="hidden md:block md:pt-14"
       >
+        <!-- Old homepage anchor: the case study and shared links still point here. -->
+        <span id="featured-projects" aria-hidden="true" />
         <!-- Conciera -->
         <article class="flex flex-col gap-7 px-5 pb-0 pt-11 md:px-8 md:py-14">
           <div class="flex flex-col gap-2.5">
@@ -132,6 +136,16 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
               {{ consoleHero.demoCaption }}
             </figcaption>
           </figure>
+          <div class="hidden grid-cols-2 gap-4 md:grid">
+            <figure v-for="still in conciera.stills" :key="still.caption" class="m-0 flex flex-col gap-2.5">
+              <div class="flex-1 rounded-[14px] border border-console-edge bg-console-panel p-4 text-sm leading-[1.45]">
+                <ConsoleDiary :state="still.state" />
+              </div>
+              <figcaption class="console-label">
+                {{ still.caption }}
+              </figcaption>
+            </figure>
+          </div>
           <p class="m-0 flex flex-wrap items-baseline gap-x-7 gap-y-2 text-[15px]">
             <a href="#demo" :class="link" class="hidden md:inline">Run the booking sandbox</a>
             <span class="console-label">{{ conciera.evaluationNote }}</span>
@@ -151,9 +165,9 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
                 </p>
               </div>
             </div>
-            <details class="border-y border-console-line">
+            <details class="group border-y border-console-line">
               <summary class="flex min-h-[52px] items-center justify-between gap-4 font-medium">
-                {{ conciera.disclosure.title }}<span class="console-label flex-none" aria-hidden="true"><span class="hidden md:inline">expand </span>+</span>
+                {{ conciera.disclosure.title }}<span class="console-label flex-none" aria-hidden="true"><span class="group-open:hidden"><span class="hidden md:inline">expand </span>+</span><span class="hidden group-open:inline"><span class="hidden md:inline">collapse </span>−</span></span>
               </summary>
               <div class="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-x-8 gap-y-3.5 pb-5 pt-1 text-[15px] text-console-soft">
                 <div v-for="block in [conciera.disclosure.failed, conciera.disclosure.changed]" :key="block.title">
@@ -176,10 +190,10 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
 
         <!-- Subbly -->
         <article class="flex flex-wrap items-center gap-x-12 gap-y-9 px-5 pt-11 md:border-t md:border-console-line md:px-8 md:py-14">
-          <div class="order-2 min-w-0 flex-[1.25_1_400px] md:order-1">
+          <div class="order-2 min-w-0 flex-[1.25_1_400px] lg:order-1">
             <ConsoleSubblyPreview />
           </div>
-          <div class="order-1 flex min-w-0 flex-[1_1_300px] flex-col gap-3.5 md:order-2">
+          <div class="order-1 flex min-w-0 flex-[1_1_300px] flex-col gap-3.5 lg:order-2">
             <p class="console-label m-0 flex items-center gap-2.5">
               <img
                 src="/images/experience/subbly.png"
@@ -285,9 +299,9 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
             </p>
           </div>
         </div>
-        <details class="border-y border-console-line md:hidden">
+        <details class="group border-y border-console-line md:hidden">
           <summary class="flex min-h-[52px] items-center justify-between text-[15px] font-medium">
-            Stack<span class="console-label" aria-hidden="true">+</span>
+            Stack<span class="console-label" aria-hidden="true"><span class="group-open:hidden">+</span><span class="hidden group-open:inline">−</span></span>
           </summary>
           <dl class="m-0 flex flex-col gap-2.5 pb-1 pt-3.5 text-[15px]">
             <div v-for="item in stack" :key="item.title">
@@ -341,12 +355,12 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
           Tools people can try
         </h2>
         <article class="flex flex-col gap-2.5 md:gap-4">
-          <div class="grid grid-cols-2 gap-2 md:gap-3">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <figure v-for="shot in [tools.soundcloud.before, tools.soundcloud.after]" :key="shot.src" class="m-0 flex flex-col gap-1.5 md:gap-2">
               <img
                 :src="shot.src"
                 :srcset="shot.srcset"
-                sizes="(min-width: 768px) 460px, 50vw"
+                sizes="(min-width: 768px) 460px, (min-width: 640px) 50vw, 100vw"
                 :alt="shot.alt"
                 width="1280"
                 height="800"
@@ -367,7 +381,7 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
                 {{ tools.soundcloud.body }}
               </p>
               <p class="console-label m-0 mt-1.5">
-                {{ tools.soundcloud.stats }}
+                {{ tools.soundcloud.availability }}
               </p>
             </div>
             <p class="m-0 flex flex-wrap gap-x-6 text-[15px]">
@@ -420,7 +434,7 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
                 Intro · fictional sample copy
               </div>
               <div class="mt-auto flex items-center justify-between gap-3">
-                <span class="text-console-mint">Live · no redeploy</span><span class="rounded-lg bg-console-text px-3.5 py-[7px] font-semibold text-console-bg">Publish</span>
+                <span class="text-console-mint">Live · no redeploy</span><span class="text-console-muted">Published</span>
               </div>
             </div>
             <h3 class="m-0 text-[17px] font-semibold tracking-[-0.02em] md:mt-1 md:text-[22px]">

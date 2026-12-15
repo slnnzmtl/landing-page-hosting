@@ -6,28 +6,17 @@ import {
   bookedCount,
   confirmFriday,
   confirmThursday,
-  diaryFor,
   initialBooking,
   messagesFor,
   pickTime,
-  slotNote,
   type BookingState,
-  type SlotKind,
 } from '~/utils/booking-demo'
 
 const state = ref<BookingState>({ ...initialBooking })
 
 const messages = computed(() => messagesFor(state.value))
-const diary = computed(() => diaryFor(state.value))
 const count = computed(() => bookedCount(state.value))
 const isDone = computed(() => state.value.step === 'friday' || state.value.step === 'thursday')
-
-const slotClass: Record<SlotKind, string> = {
-  open: 'border border-console-rule text-console-muted',
-  requested: 'border border-dashed border-console-mint text-console-mint-pale',
-  selected: 'border border-dashed border-console-mint text-console-mint-pale',
-  booked: 'bg-console-mint text-console-mint-ink font-semibold',
-}
 
 const solid = 'min-h-11 rounded-[10px] bg-console-mint px-3.5 font-semibold text-console-mint-ink'
 const ghost = 'min-h-11 rounded-[10px] border border-console-strong px-3.5 font-medium text-console-text'
@@ -114,24 +103,7 @@ function reset() {
         <div class="font-geist-mono text-[11px] uppercase tracking-[0.06em] text-console-muted">
           Clinic diary
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div v-for="day in diary" :key="day.name" class="flex flex-col gap-2">
-            <div class="font-semibold">
-              {{ day.name }}
-            </div>
-            <div
-              v-for="item in day.slots"
-              :key="item.time"
-              class="min-h-10 rounded-lg px-2.5 py-2 text-[13px]"
-              :class="slotClass[item.kind]"
-            >
-              <div>{{ item.time }}</div>
-              <div class="text-xs">
-                {{ slotNote[item.kind] }}
-              </div>
-            </div>
-          </div>
-        </div>
+        <ConsoleDiary :state="state" />
         <div class="mt-auto flex justify-between gap-3 border-t border-console-edge pt-3 text-[13px] text-console-soft">
           <span>Visits booked for Sample patient</span>
           <span class="font-geist-mono font-medium text-console-mint" aria-live="polite">{{ count }}</span>
