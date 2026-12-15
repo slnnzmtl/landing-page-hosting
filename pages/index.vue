@@ -496,7 +496,7 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
         </div>
       </section>
 
-      <footer class="flex flex-wrap justify-between gap-x-6 gap-y-2 px-5 pb-[26px] pt-[18px] md:border-t md:border-console-line md:px-8">
+      <footer class="flex flex-wrap justify-between gap-x-6 gap-y-2 px-5 pb-28 pt-[18px] xl:pb-[26px] md:border-t md:border-console-line md:px-8">
         <span class="console-label hidden md:inline">{{ consoleHero.name }} · {{ consoleHero.kicker }}</span>
         <span class="flex flex-wrap gap-x-6 gap-y-2 text-[15px] md:text-sm">
           <AppLink :href="EXPERIENCE_PATH" :class="link" class="inline-flex min-h-11 items-center">Full employment history</AppLink>

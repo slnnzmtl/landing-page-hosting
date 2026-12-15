@@ -6,11 +6,6 @@ import { isNavItemActive, parseAppLink, splitSiteNav } from '~/utils/app-link'
 import { activeSection, scrollHomeToTop, scrollToAnchor } from '~/utils/silent-hash'
 import CaseMobileNav from '~/domains/cases/components/CaseMobileNav.vue'
 
-const props = defineProps<{
-  /** Show only the desktop column, for pages that bring their own phone and tablet menu. */
-  railOnly?: boolean
-}>()
-
 const router = useRouter()
 const { interactiveTransition, linkFocus, outboundAttrs } = useHomepageUi()
 const { data: portfolio } = await usePortfolio()
@@ -37,8 +32,18 @@ const navItems = computed(() =>
     to: item.href,
   })),
 )
+/** Homepage sections, listed right after Home so the sidebar is the only menu. */
+const homeSections: NavItem[] = [
+  { label: 'Work', to: '/#work' },
+  { label: 'Services', to: '/#services' },
+  { label: 'Tools', to: '/#tools' },
+]
+
 const groupedNav = computed(() => {
-  const { pageItems, utilityItems } = splitSiteNav(navItems.value)
+  const { pageItems: cmsPageItems, utilityItems } = splitSiteNav(navItems.value)
+  const pageItems = [...cmsPageItems]
+  const homeIndex = pageItems.findIndex(item => item.to === '/')
+  pageItems.splice(homeIndex + 1, 0, ...homeSections.filter(section => !pageItems.some(item => item.to === section.to)))
   const seen = new Set(utilityItems.map(item => item.to))
   for (const link of portfolio.value?.homepage.profileLinks || []) {
     if (seen.has(link.href)) continue
@@ -173,12 +178,47 @@ onMounted(() => {
   lastScrollY = window.scrollY
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('scroll', onSectionScroll, { passive: true })
+  syncHomeSection()
 })
 onUnmounted(() => {
   if (!import.meta.client) return
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('scroll', onSectionScroll)
   document.body.style.overflow = previousMenuOverflow
+})
+
+/** Homepage scroll spy for Work, Services and Tools. Contact keeps its own spy. */
+const homeSection = ref('')
+let sectionTicking = false
+
+function syncHomeSection() {
+  if (routePath.value !== '/') {
+    homeSection.value = ''
+    return
+  }
+  const line = window.innerHeight * 0.35
+  let current = ''
+  for (const section of homeSections) {
+    const id = parseAppLink(section.to).hash.slice(1)
+    const top = document.getElementById(id)?.getBoundingClientRect().top
+    if (top !== undefined && top <= line) current = `#${id}`
+  }
+  homeSection.value = current
+}
+
+function onSectionScroll() {
+  if (sectionTicking) return
+  sectionTicking = true
+  requestAnimationFrame(() => {
+    syncHomeSection()
+    sectionTicking = false
+  })
+}
+
+watch(routePath, () => {
+  if (import.meta.client) nextTick(syncHomeSection)
 })
 
 const sidebarLinkFocus = [linkFocus, 'focus-visible:ring-offset-background'].join(' ')
@@ -186,8 +226,12 @@ const sidebarLinkFocus = [linkFocus, 'focus-visible:ring-offset-background'].joi
 function isActive(item: NavItem) {
   if (opensInNewTab(item.to)) return false
   // Homepage Contact/Work use scroll-spy highlight; other routes use the URL.
-  const hash = routePath.value === '/' ? activeSection.value : routeHash.value
-  return isNavItemActive(item.to, routePath.value, hash)
+  if (routePath.value === '/') {
+    const hash = activeSection.value || homeSection.value
+    if (item.to === '/') return !hash
+    return isNavItemActive(item.to, '/', hash)
+  }
+  return isNavItemActive(item.to, routePath.value, routeHash.value)
 }
 
 function linkClass(item: NavItem, variant: 'overlay' | 'rail') {
@@ -220,7 +264,7 @@ function linkClass(item: NavItem, variant: 'overlay' | 'rail') {
     <CaseMobileNav :sections="currentCase.sections" />
   </div>
   <div
-    v-else-if="!props.railOnly"
+    v-else
     class="contents xl:hidden"
   >
     <button

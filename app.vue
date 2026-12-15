@@ -26,8 +26,7 @@ const isHome = computed(() => route.path === '/')
     <StarBackdrop
       v-if="showSiteChrome"
     />
-    <!-- The homepage header already holds the phone and tablet menu. -->
-    <AppSidebar v-if="showSiteChrome" :rail-only="isHome" />
+    <AppSidebar v-if="showSiteChrome" />
     <main
       id="main-content"
       class="app row-start-1 min-w-0 mx-auto bg-transparent"

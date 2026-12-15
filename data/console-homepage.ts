@@ -28,20 +28,6 @@ export const consoleOgImage = {
   height: 630,
 }
 
-export interface ConsoleLink {
-  label: string
-  href: string
-}
-
-export const consoleNav: ConsoleLink[] = [
-  { label: 'Work', href: '#work' },
-  { label: 'Services', href: '#services' },
-  { label: 'Experience', href: EXPERIENCE_PATH },
-  { label: 'Tools', href: '#tools' },
-  { label: 'GitHub', href: GITHUB_URL },
-  { label: 'LinkedIn', href: LINKEDIN_URL },
-]
-
 export const consoleHero = {
   name: 'Daniel Kazansky',
   kicker: 'Senior Product Engineer',
