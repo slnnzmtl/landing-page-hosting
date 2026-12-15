@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
-import { opensInNewTab } from '~/data/homepage'
 import { useHomepageUi } from '~/composables/useHomepageUi'
 import { isNavItemActive, parseAppLink, splitSiteNav } from '~/utils/app-link'
 import { activeSection, scrollHomeToTop, scrollToAnchor } from '~/utils/silent-hash'
-import CaseMobileNav from '~/domains/cases/components/CaseMobileNav.vue'
+import { consoleHero } from '~/data/console-homepage'
 
 const router = useRouter()
 const { interactiveTransition, linkFocus, outboundAttrs } = useHomepageUi()
@@ -12,16 +11,13 @@ const { data: portfolio } = await usePortfolio()
 
 const routePath = computed(() => router.currentRoute.value.path)
 const routeHash = computed(() => router.currentRoute.value.hash)
-const isCaseRoute = computed(() => routePath.value.startsWith('/projects/'))
 const currentCase = computed(() => {
   const slug = routePath.value.replace(/^\/projects\//, '').split('/')[0]
   return portfolio.value?.cases.find(item => item.slug === slug)
 })
 
 watch(routePath, () => {
-  closeMenu()
-  burgerHiddenByScroll.value = false
-  if (import.meta.client) lastScrollY = window.scrollY
+  if (menuOpen.value) closeMenu()
 })
 
 type NavItem = { label: string, to: string }
@@ -32,18 +28,23 @@ const navItems = computed(() =>
     to: item.href,
   })),
 )
-/** Homepage sections, listed right after Home so the sidebar is the only menu. */
 const homeSections: NavItem[] = [
   { label: 'Work', to: '/#work' },
   { label: 'Services', to: '/#services' },
   { label: 'Tools', to: '/#tools' },
 ]
 
+/** Sections of the open page, shown under its own menu entry. */
+const pageSections = computed<NavItem[]>(() => {
+  if (routePath.value === '/') return homeSections
+  return (currentCase.value?.sections || []).map(section => ({
+    label: section.eyebrow || section.heading,
+    to: `${routePath.value}#${section.anchor}`,
+  }))
+})
+
 const groupedNav = computed(() => {
-  const { pageItems: cmsPageItems, utilityItems } = splitSiteNav(navItems.value)
-  const pageItems = [...cmsPageItems]
-  const homeIndex = pageItems.findIndex(item => item.to === '/')
-  pageItems.splice(homeIndex + 1, 0, ...homeSections.filter(section => !pageItems.some(item => item.to === section.to)))
+  const { pageItems, utilityItems } = splitSiteNav(navItems.value)
   const seen = new Set(utilityItems.map(item => item.to))
   for (const link of portfolio.value?.homepage.profileLinks || []) {
     if (seen.has(link.href)) continue
@@ -56,44 +57,15 @@ const groupedNav = computed(() => {
 const menuOpen = ref(false)
 const menuButton = ref<HTMLButtonElement | null>(null)
 const menuPanel = ref<HTMLElement | null>(null)
-const burgerHiddenByScroll = ref(false)
-const burgerRevealed = computed(() => menuOpen.value || !burgerHiddenByScroll.value)
 const menuId = 'site-nav-panel'
-const hideOnScrollDelta = 8
-const revealNearTopPx = 24
 
-let lastScrollY = 0
-let scrollTicking = false
 let previousMenuOverflow = ''
 let previousMenuFocus: HTMLElement | null = null
 
+/** The toggle sits in the top bar, outside the panel, but belongs to the same focus loop. */
 function focusableMenuElements(): HTMLElement[] {
-  if (!menuPanel.value) return []
-  return [...menuPanel.value.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')]
-}
-
-function syncBurgerVisibility() {
-  if (!import.meta.client) return
-  const y = window.scrollY
-  const delta = y - lastScrollY
-  lastScrollY = y
-
-  if (y <= revealNearTopPx) {
-    burgerHiddenByScroll.value = false
-    return
-  }
-
-  if (delta > hideOnScrollDelta) burgerHiddenByScroll.value = true
-  else if (delta < -hideOnScrollDelta) burgerHiddenByScroll.value = false
-}
-
-function onScroll() {
-  if (scrollTicking) return
-  scrollTicking = true
-  requestAnimationFrame(() => {
-    syncBurgerVisibility()
-    scrollTicking = false
-  })
+  if (!menuPanel.value || !menuButton.value) return []
+  return [menuButton.value, ...menuPanel.value.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')]
 }
 
 async function openMenu() {
@@ -104,7 +76,7 @@ async function openMenu() {
   document.body.style.overflow = 'hidden'
   menuOpen.value = true
   await nextTick()
-  focusableMenuElements()[0]?.focus()
+  focusableMenuElements()[1]?.focus()
 }
 
 function closeMenu(restoreFocus = true) {
@@ -112,7 +84,7 @@ function closeMenu(restoreFocus = true) {
   if (import.meta.client) document.body.style.overflow = previousMenuOverflow
   if (restoreFocus) {
     nextTick(() => {
-      (previousMenuFocus || menuButton.value)?.focus()
+      (previousMenuFocus || menuButton.value)?.focus({ preventScroll: true })
       previousMenuFocus = null
     })
   }
@@ -124,7 +96,7 @@ function toggleMenu() {
 }
 
 async function onNavClick(item: NavItem, event: MouseEvent) {
-  closeMenu()
+  if (menuOpen.value) closeMenu()
   if (!import.meta.client) return
 
   const { path, hash } = parseAppLink(item.to)
@@ -140,10 +112,12 @@ async function onNavClick(item: NavItem, event: MouseEvent) {
     return
   }
 
-  if (hash && path === routePath.value) {
+  // Every inner page ends with its own contact block, so Contact stays on the page.
+  const here = path === routePath.value || (hash === '#contact' && document.getElementById('contact'))
+  if (hash && here) {
     event.preventDefault()
     await scrollToAnchor(hash, {
-      path,
+      path: routePath.value,
       currentPath: routePath.value,
       currentHash: routeHash.value,
       replace,
@@ -162,224 +136,246 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key !== 'Tab') return
   const nodes = focusableMenuElements()
   if (!nodes.length) return
-  const first = nodes[0]!
-  const last = nodes[nodes.length - 1]!
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault()
-    last.focus()
-  }
-  else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault()
-    first.focus()
-  }
+  event.preventDefault()
+  const index = nodes.indexOf(document.activeElement as HTMLElement)
+  const next = event.shiftKey ? (index <= 0 ? nodes.length - 1 : index - 1) : (index + 1) % nodes.length
+  nodes[next]?.focus()
 }
 
 onMounted(() => {
-  lastScrollY = window.scrollY
   window.addEventListener('keydown', onKeydown)
-  window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('scroll', onSectionScroll, { passive: true })
-  syncHomeSection()
+  syncSection()
 })
 onUnmounted(() => {
   if (!import.meta.client) return
   window.removeEventListener('keydown', onKeydown)
-  window.removeEventListener('scroll', onScroll)
   window.removeEventListener('scroll', onSectionScroll)
   document.body.style.overflow = previousMenuOverflow
 })
 
-/** Homepage scroll spy for Work, Services and Tools. Contact keeps its own spy. */
-const homeSection = ref('')
+/** Scroll spy for the open page's sections. Contact on the homepage keeps its own spy. */
+const currentSection = ref('')
 let sectionTicking = false
 
-function syncHomeSection() {
-  if (routePath.value !== '/') {
-    homeSection.value = ''
-    return
-  }
+function syncSection() {
   const line = window.innerHeight * 0.35
   let current = ''
-  for (const section of homeSections) {
+  for (const section of pageSections.value) {
     const id = parseAppLink(section.to).hash.slice(1)
     const top = document.getElementById(id)?.getBoundingClientRect().top
-    if (top !== undefined && top <= line) current = `#${id}`
+    if (top !== undefined && top <= line) current = section.to
   }
-  homeSection.value = current
+  currentSection.value = current
 }
 
 function onSectionScroll() {
   if (sectionTicking) return
   sectionTicking = true
   requestAnimationFrame(() => {
-    syncHomeSection()
+    syncSection()
     sectionTicking = false
   })
 }
 
 watch(routePath, () => {
-  if (import.meta.client) nextTick(syncHomeSection)
+  currentSection.value = ''
+  if (import.meta.client) nextTick(syncSection)
 })
 
-const sidebarLinkFocus = [linkFocus, 'focus-visible:ring-offset-background'].join(' ')
+const contactInView = computed(() => routePath.value === '/' && activeSection.value === '#contact')
 
-function isActive(item: NavItem) {
-  if (opensInNewTab(item.to)) return false
-  // Homepage Contact/Work use scroll-spy highlight; other routes use the URL.
-  if (routePath.value === '/') {
-    const hash = activeSection.value || homeSection.value
-    if (item.to === '/') return !hash
-    return isNavItemActive(item.to, '/', hash)
-  }
-  return isNavItemActive(item.to, routePath.value, routeHash.value)
+function isContact(item: NavItem) {
+  return parseAppLink(item.to).hash === '#contact'
 }
 
-function linkClass(item: NavItem, variant: 'overlay' | 'rail') {
-  const active = isActive(item)
-  if (variant === 'overlay') {
-    return [
-      'rounded-xl px-3 py-2 text-lg font-medium',
-      interactiveTransition,
-      sidebarLinkFocus,
-      active ? 'text-foreground' : 'text-white/70 hover:text-foreground',
-    ]
-  }
+function isActive(item: NavItem) {
+  return isContact(item) ? contactInView.value : isNavItemActive(item.to, routePath.value, '')
+}
+
+function isSectionActive(item: NavItem) {
+  return !contactInView.value && currentSection.value === item.to
+}
+
+function ariaCurrent(item: NavItem) {
+  if (!isActive(item)) return undefined
+  return isContact(item) ? 'location' : 'page'
+}
+
+type Variant = 'overlay' | 'rail'
+
+const linkBase = ['block rounded no-underline', interactiveTransition, linkFocus, 'focus-visible:ring-offset-background']
+
+function itemClass(item: NavItem, variant: Variant) {
+  const size = variant === 'overlay'
+    ? 'py-2 text-2xl font-semibold tracking-[-0.02em]'
+    : 'py-1.5 text-[15px] font-medium'
+  return [linkBase, size, isActive(item) ? 'text-console-mint' : 'text-console-soft hover:text-console-text']
+}
+
+function sectionClass(item: NavItem, variant: Variant) {
   return [
-    'relative px-0 py-1.5 text-sm font-medium tracking-wide',
-    interactiveTransition,
-    sidebarLinkFocus,
-    active
-      ? 'text-foreground before:absolute before:-left-3 before:top-1/2 before:h-3.5 before:w-px before:-translate-y-1/2 before:bg-foreground'
-      : 'text-foreground/75 hover:text-foreground',
+    linkBase,
+    '-ml-px rounded-none border-l pl-3 leading-snug',
+    variant === 'overlay' ? 'py-2.5 text-base' : 'py-1.5 text-[13px]',
+    isSectionActive(item)
+      ? 'border-console-mint text-console-text'
+      : 'border-transparent text-console-muted hover:text-console-text',
   ]
+}
+
+function utilityClass(variant: Variant) {
+  return [linkBase, variant === 'overlay' ? 'py-2.5 text-base' : 'py-1 text-[13px]', 'text-console-muted hover:text-console-text']
 }
 </script>
 
 <template>
-  <!-- Mobile and tablet: burger + overlay panel (contents: do not occupy a grid track) -->
-  <div
-    v-if="isCaseRoute && currentCase"
-    class="w-full xl:hidden"
-  >
-    <CaseMobileNav :sections="currentCase.sections" />
-  </div>
-  <div
-    v-else
-    class="contents xl:hidden"
-  >
+  <!-- Below xl: a slim top bar that never covers the page, plus a full-screen menu. -->
+  <div class="fixed inset-x-0 top-0 z-50 flex h-14 items-center justify-between border-b border-console-line bg-console-bg px-5 md:px-8 xl:hidden">
+    <NuxtLink
+      to="/"
+      :class="linkFocus"
+      class="inline-flex min-h-11 items-center gap-2.5 rounded text-[15px] font-semibold text-console-text no-underline"
+      @click="onNavClick({ label: 'Home', to: '/' }, $event)"
+    >
+      <img
+        src="/brand/daniel-kazansky-96.png"
+        alt=""
+        width="32"
+        height="32"
+        class="size-8 flex-none rounded-full object-cover"
+      />
+      {{ consoleHero.name }}
+    </NuxtLink>
     <button
       ref="menuButton"
       type="button"
-      class="fixed bottom-8 left-1/2 z-50 inline-flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full border border-border/60 bg-card text-foreground shadow-lg backdrop-blur-sm transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-      :class="[
-        sidebarLinkFocus,
-        burgerRevealed ? '' : 'translate-y-24 opacity-0 pointer-events-none',
-      ]"
+      :class="linkFocus"
+      class="-mr-3 inline-flex min-h-11 items-center gap-2 rounded px-3 text-[15px] font-medium text-console-text"
       :aria-expanded="menuOpen"
       :aria-controls="menuId"
-      :aria-hidden="burgerRevealed ? undefined : 'true'"
-      :tabindex="burgerRevealed ? undefined : -1"
-      :aria-label="menuOpen ? 'Close site navigation' : 'Open site navigation'"
       @click="toggleMenu"
     >
-      <span
-        class="relative block h-5 w-5"
-        aria-hidden="true"
-      >
+      <span class="relative block h-3 w-4" aria-hidden="true">
         <span
-          class="absolute left-0.5 top-[5px] h-0.5 w-4 rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-          :class="menuOpen ? 'translate-y-[5px] rotate-45' : ''"
+          class="absolute left-0 top-[2px] h-0.5 w-4 rounded-full bg-console-mint transition-transform duration-300"
+          :class="menuOpen ? 'translate-y-[3px] rotate-45' : ''"
         />
         <span
-          class="absolute left-0.5 top-[9.5px] h-0.5 w-4 rounded-full bg-current transition-opacity duration-200"
-          :class="menuOpen ? 'opacity-0' : ''"
-        />
-        <span
-          class="absolute left-0.5 top-[14px] h-0.5 w-4 rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-          :class="menuOpen ? '-translate-y-[5px] -rotate-45' : ''"
+          class="absolute left-0 top-[8px] h-0.5 w-4 rounded-full bg-console-mint transition-transform duration-300"
+          :class="menuOpen ? '-translate-y-[3px] -rotate-45' : ''"
         />
       </span>
+      {{ menuOpen ? 'Close' : 'Menu' }}
     </button>
 
     <Teleport to="body">
-      <Transition
-        name="nav-menu"
-        @after-leave="onMenuAfterLeave"
-      >
+      <Transition name="nav-menu" @after-leave="onMenuAfterLeave">
         <nav
           v-if="menuOpen"
           :id="menuId"
           ref="menuPanel"
-          class="fixed inset-0 z-40 flex flex-col items-center justify-center gap-2 bg-black/50 px-6 backdrop-blur-xl xl:hidden"
+          class="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-console-bg px-5 pb-10 pt-20 font-geist md:px-8 xl:hidden"
           aria-label="Site"
         >
-          <template
-            v-for="item in groupedNav.pageItems"
-            :key="item.to"
-          >
-            <NuxtLink
-              :to="item.to"
-              class="w-full max-w-xs text-right"
-              :class="linkClass(item, 'overlay')"
-              :aria-current="isActive(item) ? 'page' : undefined"
-              @click="onNavClick(item, $event)"
-            >
-              {{ item.label }}
-            </NuxtLink>
-          </template>
-          <template v-if="groupedNav.utilityItems.length">
-            <div
-              class="my-4 h-px w-full max-w-xs bg-white/15"
-              aria-hidden="true"
-            />
+          <ul class="m-0 flex list-none flex-col p-0">
+            <li v-for="item in groupedNav.pageItems" :key="item.to">
+              <NuxtLink
+                :to="item.to"
+                :class="itemClass(item, 'overlay')"
+                :aria-current="ariaCurrent(item)"
+                @click="onNavClick(item, $event)"
+              >
+                {{ item.label }}
+              </NuxtLink>
+              <ul
+                v-if="pageSections.length && ariaCurrent(item) === 'page'"
+                class="mb-3 mt-1 ml-0.5 list-none border-l border-console-rule p-0"
+                aria-label="On this page"
+              >
+                <li v-for="section in pageSections" :key="section.to">
+                  <NuxtLink
+                    :to="section.to"
+                    :class="sectionClass(section, 'overlay')"
+                    :aria-current="isSectionActive(section) ? 'location' : undefined"
+                    @click="onNavClick(section, $event)"
+                  >
+                    {{ section.label }}
+                  </NuxtLink>
+                </li>
+              </ul>
+            </li>
+          </ul>
+          <div class="mt-6 flex gap-x-6 border-t border-console-rule pt-4">
             <a
               v-for="item in groupedNav.utilityItems"
               :key="item.to"
               :href="item.to"
               v-bind="outboundAttrs(item.to)"
-              class="w-full max-w-xs text-right"
-              :class="linkClass(item, 'overlay')"
-              @click="closeMenu"
+              :class="utilityClass('overlay')"
+              @click="closeMenu()"
             >
               {{ item.label }}
             </a>
-          </template>
+          </div>
         </nav>
       </Transition>
     </Teleport>
   </div>
 
-  <!-- Desktop: reserved left column at xl -->
-  <aside
-    class="hidden bg-transparent xl:sticky xl:top-0 xl:z-40 xl:col-start-1 xl:row-start-1 xl:block xl:h-screen xl:self-start"
-    aria-label="Site navigation"
-  >
-    <nav
-      class="flex h-full flex-col px-5 py-8"
-      aria-label="Site"
-    >
-      <div class="flex flex-col">
-        <NuxtLink
-          v-for="item in groupedNav.pageItems"
-          :key="item.to"
-          :to="item.to"
-          :class="linkClass(item, 'rail')"
-          :aria-current="isActive(item) ? 'page' : undefined"
-          @click="onNavClick(item, $event)"
-        >
-          {{ item.label }}
-        </NuxtLink>
-      </div>
-      <div
-        v-if="groupedNav.utilityItems.length"
-        class="mt-auto flex flex-col"
+  <!-- xl and up: reserved left column -->
+  <aside class="hidden xl:sticky xl:top-0 xl:z-40 xl:col-start-1 xl:row-start-1 xl:block xl:h-screen xl:self-start">
+    <nav class="flex h-full flex-col overflow-y-auto px-5 py-6" aria-label="Site">
+      <NuxtLink
+        to="/"
+        :class="linkFocus"
+        class="mb-8 flex items-center gap-2.5 rounded text-[15px] font-semibold leading-tight text-console-text no-underline"
+        @click="onNavClick({ label: 'Home', to: '/' }, $event)"
       >
+        <img
+          src="/brand/daniel-kazansky-96.png"
+          alt=""
+          width="36"
+          height="36"
+          class="size-9 flex-none rounded-full object-cover"
+        />
+        {{ consoleHero.name }}
+      </NuxtLink>
+      <ul class="m-0 flex list-none flex-col p-0">
+        <li v-for="item in groupedNav.pageItems" :key="item.to">
+          <NuxtLink
+            :to="item.to"
+            :class="itemClass(item, 'rail')"
+            :aria-current="ariaCurrent(item)"
+            @click="onNavClick(item, $event)"
+          >
+            {{ item.label }}
+          </NuxtLink>
+          <ul
+            v-if="pageSections.length && ariaCurrent(item) === 'page'"
+            class="mb-2 mt-0.5 ml-0.5 list-none border-l border-console-rule p-0"
+            aria-label="On this page"
+          >
+            <li v-for="section in pageSections" :key="section.to">
+              <NuxtLink
+                :to="section.to"
+                :class="sectionClass(section, 'rail')"
+                :aria-current="isSectionActive(section) ? 'location' : undefined"
+                @click="onNavClick(section, $event)"
+              >
+                {{ section.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </li>
+      </ul>
+      <div class="mt-auto flex flex-col pt-6">
         <a
           v-for="item in groupedNav.utilityItems"
           :key="item.to"
           :href="item.to"
           v-bind="outboundAttrs(item.to)"
-          :class="linkClass(item, 'rail')"
+          :class="utilityClass('rail')"
         >
           {{ item.label }}
         </a>

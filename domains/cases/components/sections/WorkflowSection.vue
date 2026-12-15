@@ -47,10 +47,10 @@ function itemKey(item: CaseSectionItem, index: number) {
       <li
         v-for="(item, index) in section.items"
         :key="itemKey(item, index)"
-        class="relative border-l border-border/70 py-1 pl-3 first:border-l-0 first:pl-0 sm:border-l sm:first:border-l-0"
+        class="relative border-l border-console-rule py-1 pl-3 first:border-l-0 first:pl-0 sm:border-l sm:first:border-l-0"
       >
         <span
-          class="mb-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary/12 text-primary"
+          class="mb-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary"
           aria-hidden="true"
         >
           <component
@@ -65,7 +65,7 @@ function itemKey(item: CaseSectionItem, index: number) {
         </span>
         <h3
           v-if="item.title || item.label"
-          class="text-sm font-semibold text-foreground"
+          class="m-0 text-[17px] font-semibold leading-snug text-console-text"
         >
           {{ item.title || item.label }}
         </h3>

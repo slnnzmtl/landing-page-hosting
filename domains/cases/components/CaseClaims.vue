@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { CaseClaim, CaseLink } from '../data/types'
+import ConsoleRail from '~/components/console/ConsoleRail.vue'
+import { consoleUi } from '~/utils/console-ui'
 import { caseBodyText, caseSecondaryCta, caseStackTag } from '../utils/case-ui'
 import { useHomepageUi } from '~/composables/useHomepageUi'
 import { homepageHrefKind, opensInNewTab } from '~/data/homepage'
@@ -33,14 +35,15 @@ const show = computed(() =>
 </script>
 
 <template>
-  <section
+  <ConsoleRail
     v-if="show"
+    label="Outcomes"
     aria-labelledby="case-claims-heading"
-    class="space-y-5"
+    :content-class="`${consoleUi.pane} space-y-6`"
   >
     <h2
       id="case-claims-heading"
-      class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+      :class="consoleUi.h2"
     >
       {{ heading }}
     </h2>
@@ -60,9 +63,9 @@ const show = computed(() =>
 
     <div
       v-if="stackTags?.length || resourceLinks.length"
-      class="space-y-3 border-t border-border/50 pt-5"
+      class="space-y-3 border-t border-console-line pt-6"
     >
-      <p class="text-xs font-semibold uppercase tracking-wide text-primary">
+      <p class="console-label m-0 !text-console-mint">
         Resources
       </p>
       <ul
@@ -105,7 +108,7 @@ const show = computed(() =>
 
     <div
       v-if="repositoryLinks.length"
-      class="border-t border-border/50 pt-5"
+      class="border-t border-console-line pt-6"
     >
       <ul
         class="flex flex-wrap gap-2"
@@ -137,5 +140,5 @@ const show = computed(() =>
         </li>
       </ul>
     </div>
-  </section>
+  </ConsoleRail>
 </template>

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { HomepageContent } from '~/data/homepage'
 import { useHomepageUi } from '~/composables/useHomepageUi'
+import { consoleUi } from '~/utils/console-ui'
 import { trackHomepageHref } from '~/composables/useHomepageConversion'
 
 const props = withDefaults(defineProps<{
@@ -38,34 +39,29 @@ function onContactClick(href: string) {
     id="contact"
     aria-labelledby="contact-heading"
     :class="compact
-      ? 'scroll-mt-24 border-y border-primary/30 bg-primary/[0.045] px-5 py-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-6 sm:py-7'
-      : 'scroll-mt-24 grid gap-8 md:grid-cols-2'"
+      ? 'flex flex-col gap-5 border-t border-console-line px-5 py-7 sm:flex-row sm:items-center sm:justify-between sm:gap-8 md:px-8'
+      : 'flex flex-col gap-4 border-t border-console-line px-5 pb-11 pt-14 md:gap-5 md:px-8 md:pb-[72px] md:pt-[88px]'"
   >
-    <div :class="compact ? 'min-w-0' : undefined">
-      <h2
-        id="contact-heading"
-        :class="compact ? 'text-xl font-semibold tracking-tight' : 'text-2xl font-semibold'"
-      >
-        {{ displayHeading }}
-      </h2>
-      <p
-        :class="compact
-          ? 'mt-1.5 max-w-[70ch] text-sm text-muted-foreground'
-          : 'mt-3 text-muted-foreground'"
-      >
-        {{ displaySummary }}
-      </p>
-    </div>
+    <h2
+      id="contact-heading"
+      :class="compact ? consoleUi.h2Small : consoleUi.h1"
+      class="max-w-[18em]"
+    >
+      {{ displayHeading }}
+    </h2>
+    <p class="m-0 max-w-[32em] text-console-soft" :class="compact ? '' : 'md:text-lg'">
+      {{ displaySummary }}
+    </p>
 
     <div
       v-if="compact"
-      class="mt-4 flex flex-wrap items-center gap-3 sm:mt-0 sm:justify-end"
+      class="flex flex-wrap items-center gap-x-6 gap-y-3"
     >
       <a
         v-if="contact.links[0]"
         :href="contact.links[0].href"
         v-bind="outboundAttrs(contact.links[0].href)"
-        :class="['inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90', interactiveTransition, linkFocus]"
+        :class="[consoleUi.primaryBtn, interactiveTransition, linkFocus]"
         @click="onContactClick(contact.links[0].href)"
       >
         {{ primaryLabel }}
@@ -75,34 +71,35 @@ function onContactClick(href: string) {
         :key="link.href"
         :href="link.href"
         v-bind="outboundAttrs(link.href)"
-        :class="['text-sm font-medium text-foreground hover:text-primary', interactiveTransition, linkFocus]"
+        :class="[consoleUi.link, linkFocus]"
         @click="onContactClick(link.href)"
       >
-        {{ link.label }} ↗
+        {{ link.label }}
       </a>
     </div>
 
-    <div
+    <dl
       v-else
-      class="rounded-3xl border border-dashed border-primary/40 bg-card p-8 shadow-sm"
+      class="m-0 flex flex-col gap-x-12 gap-y-4 md:flex-row md:flex-wrap md:pt-2.5"
     >
-      <p
-        v-for="(link, index) in contact.links"
+      <div
+        v-for="link in contact.links"
         :key="link.href"
-        :class="index > 0 ? 'mt-4' : undefined"
       >
-        <span class="block text-base text-muted-foreground">
+        <dt class="console-label">
           {{ link.label }}
-        </span>
-        <a
-          :href="link.href"
-          v-bind="outboundAttrs(link.href)"
-          :class="['text-base font-medium text-foreground hover:text-primary', interactiveTransition, linkFocus]"
-          @click="onContactClick(link.href)"
-        >
-          {{ link.title }}
-        </a>
-      </p>
-    </div>
+        </dt>
+        <dd class="m-0">
+          <a
+            :href="link.href"
+            v-bind="outboundAttrs(link.href)"
+            :class="[consoleUi.link, linkFocus, 'inline-flex min-h-11 items-center font-geist-mono md:text-[17px]']"
+            @click="onContactClick(link.href)"
+          >
+            {{ link.title }}
+          </a>
+        </dd>
+      </div>
+    </dl>
   </component>
 </template>

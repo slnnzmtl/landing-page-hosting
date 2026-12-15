@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { ProductGuide, ProductImage } from '../data/types'
+import ConsoleRail from '~/components/console/ConsoleRail.vue'
+import { consoleUi } from '~/utils/console-ui'
 import MediaLightbox from '~/components/media/MediaLightbox.vue'
 
 const props = defineProps<{
@@ -30,44 +32,45 @@ function close() {
 </script>
 
 <template>
-  <section
+  <ConsoleRail
+    label="Setup"
     aria-labelledby="project-how-heading"
-    class="space-y-6"
+    :content-class="`${consoleUi.pane} space-y-6`"
   >
     <h2
       id="project-how-heading"
-      class="text-2xl font-semibold"
+      :class="consoleUi.h2Small"
     >
       {{ guide.title }}
     </h2>
     <p
       v-if="guide.warning"
-      class="w-full max-w-3xl border-l-2 border-amber-400 pl-3 text-sm text-muted-foreground"
+      class="w-full max-w-3xl m-0 border-l-2 border-amber-400 pl-4 text-[15px] leading-relaxed text-console-text"
       role="note"
     >
       {{ guide.warning }}
     </p>
-    <ol class="space-y-8">
+    <ol class="m-0 list-none space-y-10 p-0">
       <li
         v-for="(step, index) in guide.steps"
         :key="step.title"
         class="space-y-4"
       >
         <div class="w-full max-w-3xl">
-          <p class="text-xs font-semibold uppercase tracking-wide text-primary">
+          <p class="console-label m-0 !text-console-mint">
             Step {{ index + 1 }}
           </p>
-          <h3 class="mt-1.5 text-lg font-semibold text-foreground">
+          <h3 class="m-0 mt-2 text-lg font-semibold leading-snug text-console-text">
             {{ step.title }}
           </h3>
-          <p class="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p class="m-0 mt-2 text-console-soft">
             {{ step.body }}
           </p>
         </div>
         <figure v-if="step.image">
           <button
             type="button"
-            class="block w-full overflow-hidden rounded-2xl border border-border bg-[hsl(64,0%,1.43%)] text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            class="block w-full overflow-hidden rounded-xl border border-console-edge bg-console-panel text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             :aria-label="`View full size: ${step.image.alt}`"
             @click="open(step.image)"
           >
@@ -93,5 +96,5 @@ function close() {
       :images="walkthroughImages"
       @close="close"
     />
-  </section>
+  </ConsoleRail>
 </template>

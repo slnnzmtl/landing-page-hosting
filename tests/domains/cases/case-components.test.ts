@@ -55,7 +55,8 @@ describe('case composition', () => {
       global: { stubs: { NuxtLink: nuxtLinkStub } },
     })
 
-    expect(wrapper.findAll('p')).toHaveLength(3)
+    // Rail label, two claims and the Resources label.
+    expect(wrapper.findAll('p')).toHaveLength(4)
     expect(wrapper.findAll('li')).toHaveLength(4)
     expect(wrapper.text()).toContain('First verified claim.')
     expect(wrapper.text()).toContain('Second verified claim.')

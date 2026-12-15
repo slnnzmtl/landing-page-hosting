@@ -2,11 +2,11 @@
 import { homepageSeo, resolveSiteUrl } from '~/utils/seo'
 import { trackHomepageHref } from '~/composables/useHomepageConversion'
 import ConsoleDiary from '~/components/console/ConsoleDiary.vue'
+import ConsoleFooter from '~/components/console/ConsoleFooter.vue'
+import { consoleUi } from '~/utils/console-ui'
 import {
   CONTACT_EMAIL,
   CONTACT_MAILTO,
-  EXPERIENCE_PATH,
-  GITHUB_URL,
   LINKEDIN_URL,
   conciera,
   consoleHero,
@@ -33,19 +33,12 @@ usePageSeo(
   home.siteName,
 )
 
-const h2 = 'm-0 font-semibold tracking-[-0.03em] text-[28px] leading-[1.08] md:text-4xl'
-const h2Case = 'm-0 text-2xl font-semibold leading-[1.12] tracking-[-0.025em] md:text-[28px]'
-const body = 'm-0 text-console-soft'
-const primaryBtn = 'inline-flex min-h-[52px] items-center justify-center rounded-xl bg-console-mint px-6 font-semibold text-console-mint-ink no-underline hover:-translate-y-px md:min-h-[50px]'
-const ghostBtn = 'inline-flex min-h-[52px] items-center justify-center rounded-xl border border-console-strong px-6 font-medium text-console-text no-underline hover:-translate-y-px hover:border-console-mint md:min-h-[50px]'
-const link = 'text-console-text underline decoration-console-strong hover:text-console-mint hover:decoration-console-mint'
+const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
 </script>
 
 <template>
   <div class="console relative z-10 min-h-screen w-full font-geist text-base leading-[1.55] text-console-text antialiased">
     <div class="mx-auto max-w-[1200px] md:border-x md:border-console-line">
-      <ConsoleHeader />
-
       <!-- Hero -->
       <section class="flex flex-wrap items-start gap-x-14 gap-y-12 px-5 pb-9 pt-8 md:px-8 md:pb-20 md:pt-[72px]">
         <div class="flex min-w-0 flex-[1_1_400px] flex-col gap-[18px] md:gap-[22px]">
@@ -497,26 +490,7 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
         </div>
       </section>
 
-      <footer class="flex flex-wrap justify-between gap-x-6 gap-y-2 px-5 pb-28 pt-[18px] xl:pb-[26px] md:border-t md:border-console-line md:px-8">
-        <span class="console-label hidden md:inline">{{ consoleHero.name }} · {{ consoleHero.kicker }}</span>
-        <span class="flex flex-wrap gap-x-6 gap-y-2 text-[15px] md:text-sm">
-          <AppLink :href="EXPERIENCE_PATH" :class="link" class="inline-flex min-h-11 items-center">Full employment history</AppLink>
-          <a
-            :href="GITHUB_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-            :class="link"
-            class="inline-flex min-h-11 items-center"
-          >GitHub</a>
-          <a
-            :href="LINKEDIN_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-            :class="link"
-            class="inline-flex min-h-11 items-center"
-          >LinkedIn</a>
-        </span>
-      </footer>
+      <ConsoleFooter />
     </div>
   </div>
 </template>

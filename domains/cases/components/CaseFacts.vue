@@ -27,7 +27,7 @@ const facts = computed(() => {
 <template>
   <div
     v-if="facts.length"
-    class="border-y border-border/60 py-4"
+    class="border-t border-console-line pt-6"
   >
     <dl
       v-if="facts.length"
@@ -38,10 +38,10 @@ const facts = computed(() => {
         :key="fact.label"
         class="flex min-w-0 flex-col gap-1"
       >
-        <dt class="text-xs font-semibold uppercase tracking-wide text-primary">
+        <dt class="console-label m-0 !text-console-mint">
           {{ fact.label }}
         </dt>
-        <dd class="text-sm font-medium leading-6 text-foreground">
+        <dd class="m-0 text-base font-medium text-console-text">
           {{ fact.value }}
         </dd>
       </div>

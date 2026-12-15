@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { ProductTrustFact } from '../data/types'
+import ConsoleRail from '~/components/console/ConsoleRail.vue'
+import { consoleUi } from '~/utils/console-ui'
 import { useMacosReleaseDownload } from '../composables/useMacosReleaseDownload'
 
 const props = defineProps<{
@@ -19,32 +21,33 @@ const facts = computed(() => [
 </script>
 
 <template>
-  <section
+  <ConsoleRail
+    label="Details"
     aria-labelledby="project-trust-heading"
-    class="space-y-3"
+    :content-class="`${consoleUi.pane} space-y-6`"
   >
     <h2
       id="project-trust-heading"
-      class="text-lg font-semibold"
+      :class="consoleUi.h2Small"
     >
       {{ heading }}
     </h2>
-    <dl class="max-w-3xl space-y-1.5 text-sm leading-relaxed text-muted-foreground">
+    <dl class="m-0 max-w-3xl text-[15px]">
       <div
         v-for="fact in facts"
         :key="fact.label"
-        class="flex flex-wrap gap-x-2"
+        class="grid gap-x-6 gap-y-0.5 border-t border-console-line py-3 sm:grid-cols-[160px_1fr]"
       >
-        <dt class="font-medium text-foreground after:content-[':']">
+        <dt class="console-label leading-6">
           {{ fact.label }}
         </dt>
-        <dd>
+        <dd class="m-0">
           <a
             v-if="fact.href"
             :href="fact.href"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            :class="consoleUi.link"
           >
             {{ fact.value }}
           </a>
@@ -54,5 +57,5 @@ const facts = computed(() => [
         </dd>
       </div>
     </dl>
-  </section>
+  </ConsoleRail>
 </template>

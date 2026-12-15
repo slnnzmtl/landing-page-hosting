@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppBackLink from '~/components/AppBackLink.vue'
+import { consoleUi } from '~/utils/console-ui'
 
 defineProps<{
   kicker: string
@@ -14,7 +15,7 @@ defineProps<{
 </script>
 
 <template>
-  <header class="w-full space-y-4">
+  <header class="box-border w-full space-y-4 px-5 pb-11 pt-7 md:space-y-6 md:px-8 md:pb-16 md:pt-12">
     <AppBackLink
       v-if="back"
       :to="back.to"
@@ -23,25 +24,25 @@ defineProps<{
     </AppBackLink>
     <div
       :class="$slots.media
-        ? 'flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(12rem,16rem)] lg:items-start lg:gap-x-10 lg:gap-y-5'
-        : 'space-y-4'"
+        ? 'flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(12rem,16rem)] lg:items-start lg:gap-x-14 lg:gap-y-6'
+        : 'space-y-4 md:space-y-5'"
     >
       <div
         :class="$slots.media
-          ? 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 lg:contents'
+          ? 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 lg:contents'
           : undefined"
       >
         <div class="min-w-0 space-y-4">
-          <p class="text-sm uppercase tracking-[0.25em] text-muted-foreground">
+          <p :class="consoleUi.labelMint">
             {{ kicker }}
           </p>
-          <h1 class="text-4xl font-semibold leading-tight max-w-[60%] sm:max-w-full sm:text-6xl">
+          <h1 :class="consoleUi.h1">
             {{ title }}
           </h1>
         </div>
         <div
           v-if="$slots.media"
-          class="lg:col-start-2 lg:row-start-1 lg:row-span-2"
+          class="lg:col-start-2 lg:row-span-2 lg:row-start-1"
         >
           <slot name="media" />
         </div>
@@ -49,20 +50,20 @@ defineProps<{
       <div
         v-if="description || $slots.description || $slots.default"
         :class="$slots.media
-          ? 'w-full space-y-4 lg:col-start-1'
-          : 'space-y-4'"
+          ? 'w-full space-y-6 lg:col-start-1'
+          : 'space-y-6'"
       >
         <div
           v-if="description || $slots.description"
-          class="w-full max-w-2xl"
+          class="w-full max-w-[38em] text-console-soft md:text-lg"
         >
           <slot name="description">
-            <p class="text-lg text-muted-foreground">
+            <p class="m-0">
               {{ description }}
             </p>
           </slot>
         </div>
-        <p v-if="credibilityLine" class="text-sm text-muted-foreground">
+        <p v-if="credibilityLine" :class="consoleUi.small">
           {{ credibilityLine }}
         </p>
         <slot />

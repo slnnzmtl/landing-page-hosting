@@ -5,7 +5,8 @@ function hashScroll(hash: string, behavior: ScrollBehavior = 'smooth') {
   return {
     el: hash,
     behavior,
-    top: 0,
+    // Vue Router ignores CSS scroll padding; without this, anchors hide under the phone top bar.
+    top: Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0,
   }
 }
 

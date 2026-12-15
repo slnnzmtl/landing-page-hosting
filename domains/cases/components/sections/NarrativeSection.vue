@@ -32,7 +32,7 @@ const isSplit = computed(() => props.section.layout === 'split')
       <ul
         v-if="section.items.length"
         class="min-w-0 space-y-3"
-        :class="isSplit ? '' : 'border-t border-border/50 pt-5'"
+        :class="isSplit ? '' : 'border-t border-console-rule pt-5'"
       >
         <li
           v-for="(item, index) in section.items"
@@ -46,7 +46,7 @@ const isSplit = computed(() => props.section.layout === 'split')
           <div class="min-w-0">
             <p
               v-if="item.title || item.label"
-              class="text-sm font-semibold text-foreground"
+              class="m-0 text-[17px] font-semibold leading-snug text-console-text"
             >
               {{ item.title || item.label }}
             </p>

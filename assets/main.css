@@ -25,6 +25,31 @@
   --radius: 0.5rem;
 }
 
+/* Portfolio pages (not survey/service): shared tokens take the Console palette.
+   On <html> so dialogs teleported to <body> get it too. */
+html.site-console {
+  --background: 180 9% 2%;
+  --foreground: 120 5% 96%;
+  --card: 180 4% 4.5%;
+  --card-foreground: 120 5% 96%;
+  --primary: 167 49% 66%;
+  --primary-foreground: 162 62% 4%;
+  --secondary: 180 4% 11%;
+  --muted: 180 4% 11%;
+  --muted-foreground: 156 3% 65%;
+  --accent: 180 4% 11%;
+  --border: 180 3% 15%;
+  --input: 180 3% 15%;
+  --ring: 167 49% 66%;
+}
+
+/* Anchors must clear the fixed top bar used below the xl sidebar. */
+@media (max-width: 1279.98px) {
+  html.site-console {
+    scroll-padding-top: 3.5rem;
+  }
+}
+
 html {
   scroll-behavior: smooth;
   width: 100%;

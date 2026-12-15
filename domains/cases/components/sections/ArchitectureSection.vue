@@ -51,7 +51,7 @@ function open(index: number) {
         >
           <p
             v-if="item.label || item.title"
-            class="text-xs font-semibold uppercase tracking-wide text-primary"
+            class="console-label m-0 !text-console-mint"
           >
             {{ item.label || item.title }}
           </p>

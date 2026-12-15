@@ -29,13 +29,13 @@ withDefaults(defineProps<{
     >
       <p
         v-if="item.label"
-        class="text-xs font-semibold uppercase tracking-wide text-primary"
+        class="console-label m-0 !text-console-mint"
       >
         {{ item.label }}
       </p>
       <h3
         v-if="item.title"
-        class="text-base font-semibold text-foreground"
+        class="m-0 text-[17px] font-semibold leading-snug text-console-text"
         :class="item.label ? 'mt-1' : ''"
       >
         {{ item.title }}

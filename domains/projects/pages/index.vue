@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppPageHeader from '~/components/AppPageHeader.vue'
+import ConsolePage from '~/components/console/ConsolePage.vue'
 import { resolveSiteUrl } from '~/utils/seo'
 import { projectsIndexSeo } from '../utils/projects-seo'
 
@@ -20,23 +21,21 @@ usePageSeo(
 </script>
 
 <template>
-  <div class="relative min-h-screen w-full min-w-0 text-foreground">
-    <div class="relative z-10 mx-auto flex w-full  flex-col gap-12 px-6 py-12 pb-28 sm:px-6 sm:py-20 lg:px-12 xl:pb-20">
-      <AppPageHeader
-        :kicker="home.person.name"
-        :title="pageCopy.title"
-        :description="pageCopy.description"
-        :back="{ to: pageCopy.back_href, label: pageCopy.back_label }"
-      />
+  <ConsolePage :contact="home.contact">
+    <AppPageHeader
+      :kicker="home.person.name"
+      :title="pageCopy.title"
+      :description="pageCopy.description"
+      :back="{ to: pageCopy.back_href, label: pageCopy.back_label }"
+    />
 
-      <ul class="grid gap-5 sm:grid-cols-2">
-        <li
-          v-for="project in projects"
-          :key="project.slug"
-        >
-          <ProjectSummaryCard :project="project" />
-        </li>
-      </ul>
-    </div>
-  </div>
+    <ul class="m-0 list-none p-0">
+      <li
+        v-for="project in projects"
+        :key="project.slug"
+      >
+        <ProjectSummaryCard :project="project" />
+      </li>
+    </ul>
+  </ConsolePage>
 </template>
