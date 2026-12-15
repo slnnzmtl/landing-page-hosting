@@ -12,7 +12,30 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        'geist': ['Geist', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        'geist-mono': ['Geist Mono', 'ui-monospace', 'Menlo', 'monospace'],
+      },
       colors: {
+        /* Console homepage palette */
+        console: {
+          'bg': '#050606',
+          'panel': '#0b0c0c',
+          'raised': '#0f1010',
+          'chip': '#1b1d1d',
+          'bubble': '#262929',
+          'line': '#1e2020',
+          'edge': '#242626',
+          'rule': '#2c2f2e',
+          'strong': '#4a4f4d',
+          'text': '#f4f5f4',
+          'soft': '#c9cdcb',
+          'muted': '#a3a8a6',
+          'mint': '#7dd3c0',
+          'mint-ink': '#04110d',
+          'mint-deep': '#12312b',
+          'mint-pale': '#d6f3ec',
+        },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

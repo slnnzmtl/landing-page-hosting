@@ -104,3 +104,54 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Console homepage: self-hosted Geist (SIL OFL 1.1, see public/fonts/geist/OFL.txt). */
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.console a,
+.console summary {
+  text-underline-offset: 4px;
+}
+
+.console :is(a, summary, button):focus-visible {
+  outline: 2px solid #7dd3c0;
+  outline-offset: 3px;
+  border-radius: 4px;
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+.console summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.console summary::-webkit-details-marker {
+  display: none;
+}
+
+.console-label {
+  font-family: 'Geist Mono', ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #a3a8a6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console * {
+    transition: none !important;
+  }
+}
