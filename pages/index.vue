@@ -189,47 +189,6 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
           </div>
         </article>
 
-        <!-- Subbly -->
-        <article class="flex flex-wrap items-center gap-x-12 gap-y-9 px-5 pt-11 md:border-t md:border-console-line md:px-8 md:py-14">
-          <div class="order-2 min-w-0 flex-[1.25_1_400px] lg:order-1">
-            <ConsoleSubblyPreview />
-          </div>
-          <div class="order-1 flex min-w-0 flex-[1_1_300px] flex-col gap-3.5 lg:order-2">
-            <p class="console-label m-0 flex items-center gap-2.5">
-              <img
-                src="/images/experience/subbly.png"
-                alt=""
-                width="20"
-                height="20"
-                class="size-5 rounded-[5px] grayscale"
-              />{{ subbly.kicker }}
-            </p>
-            <h2 :class="h2Case">
-              {{ subbly.heading }}
-            </h2>
-            <p :class="body">
-              {{ subbly.lead }}
-            </p>
-            <div class="flex flex-wrap items-center gap-x-7 gap-y-1.5 border-y border-console-rule py-3 md:py-3.5">
-              <div class="flex items-center gap-3">
-                <span class="text-[40px] font-semibold leading-none tracking-[-0.04em] text-console-mint md:text-[44px]">{{ subbly.result.value }}</span>
-                <span class="font-medium leading-tight">higher onboarding<br />completion</span>
-              </div>
-              <span class="console-label">{{ subbly.result.scope }}<br />{{ subbly.result.source }}</span>
-            </div>
-            <dl class="m-0 hidden flex-col gap-2.5 text-[15px] md:flex">
-              <div v-for="item in subbly.details" :key="item.label">
-                <dt class="console-label">
-                  {{ item.label }}
-                </dt>
-                <dd class="m-0 text-console-soft">
-                  {{ item.body }}
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </article>
-
         <!-- Upwork -->
         <article class="flex flex-wrap items-center gap-x-12 gap-y-9 px-5 pt-11 md:border-t md:border-console-line md:px-8 md:py-14">
           <div class="flex min-w-0 flex-[1_1_300px] flex-col gap-3.5">
@@ -270,6 +229,47 @@ const link = 'text-console-text underline decoration-console-strong hover:text-c
           </div>
           <div class="min-w-0 flex-[1.25_1_400px]">
             <ConsoleUpworkPreview />
+          </div>
+        </article>
+
+        <!-- Subbly -->
+        <article class="flex flex-wrap items-center gap-x-12 gap-y-9 px-5 pt-11 md:border-t md:border-console-line md:px-8 md:py-14">
+          <div class="order-2 min-w-0 flex-[1.25_1_400px] lg:order-1">
+            <ConsoleSubblyPreview />
+          </div>
+          <div class="order-1 flex min-w-0 flex-[1_1_300px] flex-col gap-3.5 lg:order-2">
+            <p class="console-label m-0 flex items-center gap-2.5">
+              <img
+                src="/images/experience/subbly.png"
+                alt=""
+                width="20"
+                height="20"
+                class="size-5 rounded-[5px] grayscale"
+              />{{ subbly.kicker }}
+            </p>
+            <h2 :class="h2Case">
+              {{ subbly.heading }}
+            </h2>
+            <p :class="body">
+              {{ subbly.lead }}
+            </p>
+            <div class="flex flex-wrap items-center gap-x-7 gap-y-1.5 border-y border-console-rule py-3 md:py-3.5">
+              <div class="flex items-center gap-3">
+                <span class="text-[40px] font-semibold leading-none tracking-[-0.04em] text-console-mint md:text-[44px]">{{ subbly.result.value }}</span>
+                <span class="font-medium leading-tight">higher onboarding<br />completion</span>
+              </div>
+              <span class="console-label">{{ subbly.result.scope }}<br />{{ subbly.result.source }}</span>
+            </div>
+            <dl class="m-0 hidden flex-col gap-2.5 text-[15px] md:flex">
+              <div v-for="item in subbly.details" :key="item.label">
+                <dt class="console-label">
+                  {{ item.label }}
+                </dt>
+                <dd class="m-0 text-console-soft">
+                  {{ item.body }}
+                </dd>
+              </div>
+            </dl>
           </div>
         </article>
       </ConsoleRail>
