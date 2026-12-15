@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { homepageSeo, resolveSiteUrl } from '~/utils/seo'
 import { trackHomepageHref } from '~/composables/useHomepageConversion'
+import ConsoleDiary from '~/components/console/ConsoleDiary.vue'
 import {
   CONTACT_EMAIL,
   CONTACT_MAILTO,

@@ -53,7 +53,7 @@ export function messagesFor(state: BookingState): ChatMessage[] {
   ]
   const change: ChatMessage[] = [
     { from: 'patient', text: 'Actually, could we do Friday instead?' },
-    { from: 'assistant', text: 'Friday has three open times.' },
+    { from: 'assistant', text: 'Sure. Friday has 10:30 am, 2:00 pm and 4:15 pm. Which works?' },
   ]
   switch (state.step) {
     case 'ask':
@@ -61,8 +61,8 @@ export function messagesFor(state: BookingState): ChatMessage[] {
     case 'pick':
       return [...opening, ...change]
     case 'friday':
-      // The opening exchange drops off so the chat keeps a stable height.
       return [
+        ...opening,
         ...change,
         { from: 'patient', text: `${state.time} works.` },
         { from: 'assistant', text: `Confirmed: Friday, ${state.time}. Thursday 3:00 pm stays open.` },

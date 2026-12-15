@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import ConsoleDiary from '~/components/console/ConsoleDiary.vue'
 import {
   FRIDAY_TIMES,
   askFriday,
@@ -19,7 +20,17 @@ const count = computed(() => bookedCount(state.value))
 const isDone = computed(() => state.value.step === 'friday' || state.value.step === 'thursday')
 
 const solid = 'min-h-11 rounded-[10px] bg-console-mint px-3.5 font-semibold text-console-mint-ink'
-const ghost = 'min-h-11 rounded-[10px] border border-console-strong px-3.5 font-medium text-console-text'
+const ghost = 'min-h-11 rounded-[10px] border border-console-strong px-3.5 font-medium text-console-text hover:border-console-mint'
+
+/** Keep the newest message in view inside the chat log, without scrolling the page. */
+const log = ref<HTMLElement | null>(null)
+watch(() => messages.value.length, async () => {
+  await nextTick()
+  const el = log.value
+  if (!el) return
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollTo({ top: el.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
+})
 
 function reset() {
   state.value = { ...initialBooking }
@@ -33,23 +44,33 @@ function reset() {
       <span class="text-console-mint">Fictional demo data</span>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2">
-      <div class="flex min-h-[356px] flex-col gap-3.5 p-[18px] sm:min-h-[470px]">
-        <div class="font-geist-mono text-[11px] uppercase tracking-[0.06em] text-console-muted">
+      <!-- Chat: a scrolling transcript above a fixed reply area, like a messaging app. -->
+      <div class="flex h-[400px] min-w-0 flex-col sm:h-[470px]">
+        <div class="px-[18px] pt-[18px] font-geist-mono text-[11px] uppercase tracking-[0.06em] text-console-muted">
           Patient chat
         </div>
-        <div aria-live="polite" class="flex flex-col gap-2">
+        <div
+          ref="log"
+          role="log"
+          aria-label="Patient chat"
+          class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-[18px] py-3"
+        >
           <div
             v-for="(message, index) in messages"
-            :key="`${state.step}-${index}`"
-            class="max-w-[86%] px-3 py-2"
+            :key="index"
+            class="console-msg max-w-[86%] px-3 py-2"
             :class="message.from === 'patient'
-              ? 'self-end rounded-[12px_12px_3px_12px] bg-console-bubble'
-              : 'self-start rounded-[12px_12px_12px_3px] border border-console-rule text-[#dfe2e0]'"
+              ? 'self-end rounded-[14px_14px_4px_14px] bg-console-bubble'
+              : 'self-start rounded-[14px_14px_14px_4px] border border-console-rule text-[#dfe2e0]'"
           >
-            {{ message.text }}
+            <span class="sr-only">{{ message.from === 'patient' ? 'Patient: ' : 'Conciera: ' }}</span>{{ message.text }}
           </div>
         </div>
-        <div class="flex flex-col gap-2 pt-0.5">
+
+        <div class="flex flex-col gap-2 border-t border-console-edge bg-console-raised px-[18px] py-3.5">
+          <div class="font-geist-mono text-[11px] uppercase tracking-[0.06em] text-console-muted">
+            {{ isDone ? 'Booking saved' : 'Reply as the patient' }}
+          </div>
           <div v-if="state.step === 'ask'" class="flex flex-wrap gap-2">
             <button type="button" :class="solid" @click="state = askFriday()">
               Ask for Friday instead
@@ -58,7 +79,7 @@ function reset() {
               Confirm Thursday
             </button>
           </div>
-          <div v-else-if="state.step === 'pick'" class="flex flex-col gap-2.5">
+          <template v-else-if="state.step === 'pick'">
             <div role="group" aria-label="Friday times" class="flex flex-wrap gap-2">
               <button
                 v-for="time in FRIDAY_TIMES"
@@ -68,7 +89,7 @@ function reset() {
                 class="min-h-11 rounded-full px-3.5"
                 :class="state.time === time
                   ? 'border border-console-mint bg-console-mint-deep font-semibold text-console-mint-pale'
-                  : 'border border-console-strong text-console-text'"
+                  : 'border border-console-strong text-console-text hover:border-console-mint'"
                 @click="state = pickTime(state, time)"
               >
                 {{ time }}
@@ -84,9 +105,9 @@ function reset() {
               Confirm Friday, {{ state.time }}
             </button>
             <p v-else class="m-0 flex min-h-11 items-center text-[13px] text-console-muted">
-              Select a time. Nothing is booked until you confirm.
+              Pick a time. Nothing is booked until you confirm.
             </p>
-          </div>
+          </template>
           <button
             v-if="isDone"
             type="button"

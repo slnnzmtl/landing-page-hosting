@@ -40,6 +40,14 @@ describe('booking sandbox state', () => {
     expect(messagesFor(done).at(-1)?.text).toBe('Confirmed: Friday, 4:15 pm. Thursday 3:00 pm stays open.')
   })
 
+  it('keeps the whole conversation, starting with the Thursday request', () => {
+    const done = confirmFriday(pickTime(askFriday(), '2:00 pm'))
+    const texts = messagesFor(done).map(message => message.text)
+    expect(texts[0]).toBe('Can I book a check-up Thursday at 3 pm?')
+    expect(texts).toContain('Actually, could we do Friday instead?')
+    expect(texts).toContain('2:00 pm works.')
+  })
+
   it('books exactly one Thursday visit on the Thursday path', () => {
     const done = confirmThursday(initialBooking)
     expect(slot(done, 'Thursday', '3:00 pm')).toBe('booked')
