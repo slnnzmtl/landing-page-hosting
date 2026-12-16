@@ -215,7 +215,7 @@ export const contactPage = {
   seoTitle: 'Contact | Daniel Kazansky',
   seoDescription: 'Contact Daniel Kazansky about a SaaS feature, an AI integration or ongoing part-time engineering work.',
   availability: 'Part-time · Up to 20 hours/week',
-  location: 'Southeast Asia · Remote',
+  location: 'Remote',
   needLegend: 'What do you need?',
   messageLabel: 'Tell me about it',
   messagePlaceholder: 'We’re launching a new checkout in January and need help with the subscription flow.',
