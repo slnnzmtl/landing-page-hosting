@@ -42,12 +42,12 @@ function itemKey(item: CaseSectionItem, index: number) {
 
     <ol
       v-if="section.items.length"
-      class="grid gap-3 sm:grid-cols-3"
+      class="grid gap-7 sm:grid-cols-3 sm:gap-3"
     >
       <li
         v-for="(item, index) in section.items"
         :key="itemKey(item, index)"
-        class="relative border-l border-console-rule py-1 pl-3 first:border-l-0 first:pl-0 sm:border-l sm:first:border-l-0"
+        class="relative py-1 sm:border-l sm:border-console-rule sm:pl-3 sm:first:border-l-0 sm:first:pl-0"
       >
         <span
           class="mb-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary"
