@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CONTACT_PATH } from '~/data/console-homepage'
 import AppBackLink from '~/components/AppBackLink.vue'
 import type { CaseStudy } from '../data/types'
 import type { HomepageContent } from '~/data/homepage'
@@ -35,15 +36,6 @@ function openHero() {
   if (!props.caseStudy.heroMedia || !openLightbox) return
   openLightbox([props.caseStudy.heroMedia], 0)
 }
-
-function scrollToContact(event: MouseEvent) {
-  event.preventDefault()
-  const target = document.getElementById('contact')
-  if (!target) return
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
-  history.replaceState(null, '', '#contact')
-}
 </script>
 
 <template>
@@ -72,14 +64,13 @@ function scrollToContact(event: MouseEvent) {
         />
 
         <div class="flex flex-wrap items-center gap-3">
-          <a
+          <NuxtLink
             v-if="contactNav"
-            href="#contact"
+            :to="CONTACT_PATH"
             :class="[casePrimaryCta, linkFocus]"
-            @click="scrollToContact"
           >
             {{ contactNav.label }}
-          </a>
+          </NuxtLink>
         </div>
       </div>
 

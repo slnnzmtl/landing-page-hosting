@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CONTACT_PATH } from '~/data/console-homepage'
 import { computed } from 'vue'
 import type { HomepageContent } from '~/data/homepage'
 import { useHomepageUi } from '~/composables/useHomepageUi'
@@ -57,17 +58,15 @@ function onContactClick(href: string) {
       v-if="compact"
       class="flex flex-wrap items-center gap-x-6 gap-y-3"
     >
-      <a
-        v-if="contact.links[0]"
-        :href="contact.links[0].href"
-        v-bind="outboundAttrs(contact.links[0].href)"
+      <NuxtLink
+        :to="CONTACT_PATH"
         :class="[consoleUi.primaryBtn, interactiveTransition, linkFocus]"
-        @click="onContactClick(contact.links[0].href)"
+        @click="onContactClick(CONTACT_PATH)"
       >
         {{ primaryLabel }}
-      </a>
+      </NuxtLink>
       <a
-        v-for="link in contact.links.slice(1)"
+        v-for="link in contact.links"
         :key="link.href"
         :href="link.href"
         v-bind="outboundAttrs(link.href)"

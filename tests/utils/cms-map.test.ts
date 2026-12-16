@@ -237,7 +237,7 @@ describe('CMS portfolio mappers', () => {
   it('maps homepage CTAs from buttons M2M', () => {
     expect(mapped.homepage.primaryCtas).toEqual([
       { label: 'View flagship case', href: '#flagship-case' },
-      { label: 'Discuss a project', href: '#contact' },
+      { label: 'Discuss a project', href: '/contact' },
     ])
     expect(mapped.homepage.profileLinks[0]).toEqual({
       label: 'GitHub',

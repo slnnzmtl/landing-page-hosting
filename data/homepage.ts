@@ -1,3 +1,4 @@
+import { CONTACT_PATH } from './console-homepage'
 import type { ProjectSummary } from '~/domains/projects/data/types'
 
 /** CMS-controlled UI chrome for Projects and Products. */
@@ -147,6 +148,7 @@ export function externalLinkRel(href: string): string | undefined {
 export function isContactHref(href: string): boolean {
   return /^mailto:/i.test(href)
     || /^https?:\/\/(?:www\.)?t\.me\//i.test(href)
+    || href === CONTACT_PATH
     || href === '#contact'
 }
 

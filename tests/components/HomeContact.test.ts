@@ -15,6 +15,11 @@ const contact: HomepageContent['contact'] = {
 describe('HomeContact template', () => {
   it('supports semantic footer rendering and replaceable compact copy', () => {
     const wrapper = mount(HomeContact, {
+      global: {
+        stubs: {
+          NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
+        },
+      },
       props: {
         contact,
         compact: true,
@@ -28,6 +33,8 @@ describe('HomeContact template', () => {
     expect(wrapper.element.tagName).toBe('FOOTER')
     expect(wrapper.text()).toContain('Case-specific heading')
     expect(wrapper.text()).toContain('Case-specific summary')
-    expect(wrapper.text()).toContain('Start a conversation')
+    expect(wrapper.get('a[href="/contact"]').text()).toBe('Start a conversation')
+    expect(wrapper.get('a[href="mailto:hello@example.test"]').text()).toBe('Email')
+    expect(wrapper.get('a[href="https://t.me/example"]').text()).toBe('Telegram')
   })
 })

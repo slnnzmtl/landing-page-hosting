@@ -1,3 +1,4 @@
+import { CONTACT_PATH } from '../../data/console-homepage'
 import type {
   ExperienceOutcome,
   ExperienceRole,
@@ -195,8 +196,13 @@ function isPublishedButton(button: CmsButton | null | undefined): button is CmsB
   return Boolean(button && button.status === 'published' && button.label && button.href)
 }
 
+// Directus still contains links to the former in-page contact section.
+function buttonHref(href: string): string {
+  return href === '#contact' || href === '/#contact' ? CONTACT_PATH : href
+}
+
 function mapButtonLink(button: CmsButton): HomepageLink {
-  return { label: button.label, href: button.href }
+  return { label: button.label, href: buttonHref(button.href) }
 }
 
 function mapButtonRows(rows: CmsM2mButtonRow[] | null | undefined): HomepageLink[] {
@@ -214,7 +220,7 @@ function mapLaunchCtas(rows: CmsM2mButtonRow[] | null | undefined): ProductLaunc
       const kind: ProductLaunchCta['kind'] = button.type === 'primary' ? 'primary' : 'secondary'
       return {
         label: button.label,
-        href: button.href,
+        href: buttonHref(button.href),
         kind,
         ...(button.href_source === 'github_macos_release'
           ? { macosDownload: true }
@@ -619,7 +625,7 @@ function mapHomepageContent(
   }
   const navItems = site.menu.map(item => ({
     label: item.label,
-    href: item.href,
+    href: buttonHref(item.href),
   }))
 
   const primaryCtas = mapButtonRows(homepageSettings.primary_ctas)

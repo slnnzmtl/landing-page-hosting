@@ -7,9 +7,10 @@ const needs = contactNeeds([
 const empty = { need: '', message: '' }
 
 describe('contactNeeds', () => {
-  it('turns each service into a need and adds Something else', () => {
+  it('turns each service into a need and includes part-time work and general inquiries', () => {
     expect(needs).toEqual([
       { id: 'service-0', title: 'Ship a SaaS feature', firstStep: 'We’d start with one agreed change, a pull request.' },
+      expect.objectContaining({ id: 'part-time', title: 'Join my team part-time' }),
       OTHER_NEED,
     ])
   })

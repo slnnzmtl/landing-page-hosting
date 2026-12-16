@@ -206,21 +206,17 @@ export const tools = {
 
 export const contact = {
   heading: 'What’s stuck in your product?',
-  body: 'Tell me what you’re building, where you’re stuck and when you need it working. I’ll suggest a first paid milestone.',
+  body: 'Tell me what you’re working on and where you could use a hand. I’ll take a look and suggest how we could get started.',
 }
 
 export const contactPage = {
+  // Enable when POST /api/contact forwards to Directus and returns { ok: true }.
+  directSubmissionEnabled: false,
   seoTitle: 'Contact | Daniel Kazansky',
-  seoDescription:
-    'Tell Daniel Kazansky what you’re building, where you’re stuck and when you need it working. Answer a few questions and get an email draft to send.',
-  messageLabel: 'Tell me about it',
-  messageHint: 'What you’re building, where you’re stuck and when you need it working.',
-  messagePlaceholder:
-    'For example: We run a booking app for clinics. Patients drop off when they try to reschedule, and we’d like it fixed before our March launch.',
+  seoDescription: 'Contact Daniel Kazansky about a SaaS feature, an AI integration or ongoing part-time engineering work.',
+  availability: 'Part-time · Up to 20 hours/week',
+  location: 'Southeast Asia · Remote',
   needLegend: 'What do you need?',
-  needPrompt: 'Pick one to see what we’d start with.',
-  draftHeading: 'Your email draft',
-  openLabel: 'Open in your email app',
-  privacyNote: 'This page doesn’t send anything. You check the email and send it yourself.',
-  copyFailed: 'Your browser blocked copying. Select the text and copy it yourself.',
+  messageLabel: 'Tell me about it',
+  messagePlaceholder: 'We’re launching a new checkout in January and need help with the subscription flow.',
 }

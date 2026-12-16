@@ -1,8 +1,3 @@
-/**
- * The /contact page turns a visitor's answers into an email they send themselves.
- * Nothing is stored or sent by the site.
- */
-
 export interface ContactNeed {
   id: string
   title: string
@@ -21,7 +16,7 @@ export const OTHER_NEED: ContactNeed = {
   firstStep: 'Describe it below in your own words.',
 }
 
-/** Builds the pickable needs from the homepage services, plus "Something else". */
+/** Builds the pickable needs from the homepage services, plus ongoing work and general inquiries. */
 export function contactNeeds(services: Array<{ title: string, deliverable: string }>): ContactNeed[] {
   return [
     ...services.map((service, index) => ({
@@ -29,6 +24,11 @@ export function contactNeeds(services: Array<{ title: string, deliverable: strin
       title: service.title,
       firstStep: `We’d start with ${lowerFirst(service.deliverable)}`,
     })),
+    {
+      id: 'part-time',
+      title: 'Join my team part-time',
+      firstStep: 'Tell me about your team, the hours you have in mind and what you’d like me to own.',
+    },
     OTHER_NEED,
   ]
 }

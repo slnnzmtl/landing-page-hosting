@@ -25,10 +25,10 @@ describe('homepage content model (CMS-mapped)', () => {
     )
   })
 
-  it('passes through primary CTAs and profile links from buttons', () => {
+  it('maps primary CTAs and profile links from buttons', () => {
     expect(published.primaryCtas).toEqual([
       { label: 'View flagship case', href: '#flagship-case' },
-      { label: 'Discuss a project', href: '#contact' },
+      { label: 'Discuss a project', href: '/contact' },
     ])
     expect(published.profileLinks).toEqual([
       { label: 'GitHub', href: 'https://github.com/example-org' },
@@ -97,9 +97,13 @@ describe('homepage content model (CMS-mapped)', () => {
   })
 
   it('seeds primary nav from site_settings.menu', () => {
-    expect(published.navItems.map(item => `${item.label}:${item.href}`)).toEqual(
-      cmsPortfolioFixture.site.menu!.map(item => `${item.label}:${item.href}`),
-    )
+    expect(published.navItems).toEqual([
+      { label: 'Work', href: '/' },
+      { label: 'Experience', href: '/experience' },
+      { label: 'Products', href: '/products' },
+      { label: 'Contact', href: '/contact' },
+      { label: 'GitHub', href: 'https://github.com/example-org' },
+    ])
   })
 
   it('derives experience preview chips from CMS preview ids', () => {
@@ -145,6 +149,7 @@ describe('homepage href helpers', () => {
   it('maps conversion events for projects, products, and contact', () => {
     expect(conversionEventName('mailto:ada@example.test')).toBe('contact')
     expect(conversionEventName('https://t.me/ada-example')).toBe('contact')
+    expect(conversionEventName('/contact')).toBe('contact')
     expect(conversionEventName('#contact')).toBe('contact')
     expect(conversionEventName('https://github.com/example-org', { contact: true })).toBe('contact')
     expect(conversionEventName('https://github.com/x', { project: true })).toBe('project-open')
