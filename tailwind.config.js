@@ -13,8 +13,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        'geist': ['Geist', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
-        'geist-mono': ['Geist Mono', 'ui-monospace', 'Menlo', 'monospace'],
+        'geist': ['Geist', 'Geist Fallback', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        'geist-mono': ['Geist Mono', 'Geist Mono Fallback', 'ui-monospace', 'Menlo', 'monospace'],
       },
       colors: {
         /* Console homepage palette */

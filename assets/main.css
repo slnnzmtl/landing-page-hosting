@@ -147,6 +147,31 @@ body {
   font-display: swap;
 }
 
+/*
+ * Stand-ins shown until Geist arrives, scaled to Geist's widths (measured against
+ * the hero copy), so lines wrap the same way and the page doesn't jump on swap.
+ */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('Helvetica');
+  font-weight: 100 549;
+  size-adjust: 102.4%;
+}
+
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold');
+  font-weight: 550 900;
+  size-adjust: 99.8%;
+}
+
+@font-face {
+  font-family: 'Geist Mono Fallback';
+  src: local('Courier New'), local('CourierNewPSMT');
+  font-weight: 100 900;
+  size-adjust: 100%;
+}
+
 .console a,
 .console summary {
   text-underline-offset: 4px;
@@ -169,7 +194,7 @@ body {
 }
 
 .console-label {
-  font-family: 'Geist Mono', ui-monospace, Menlo, monospace;
+  font-family: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, Menlo, monospace;
   font-size: 12px;
   letter-spacing: 0.04em;
   color: #a3a8a6;
