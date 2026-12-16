@@ -100,7 +100,10 @@ class SetupDirectusTest(unittest.TestCase):
             (permission["policy"], permission["collection"], permission["action"]),
             (policy["id"], sd.COLLECTION, "create"),
         )
-        self.assertNotIn("status", permission["fields"])
+        # Directus 12 without a license refuses field lists, so the permission covers all fields.
+        self.assertEqual(permission["fields"], ["*"])
+        self.assertIsNone(permission["permissions"])
+        self.assertIsNone(permission["validation"])
 
         role, = fake.tables["roles"]
         access, = fake.tables["access"]

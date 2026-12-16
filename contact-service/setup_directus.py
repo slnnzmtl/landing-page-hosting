@@ -4,8 +4,8 @@
 Creates, skipping anything that already exists:
   - the `folder_inbox` collection folder
   - the `contact_messages` collection and its fields
-  - a "Contact writer" policy that may only create contact_messages
-    (email, topic, message, ip_hash), a role with that policy, and a user
+  - a "Contact writer" policy that may only create contact_messages (no read,
+    update or delete), a role with that policy, and a user
   - a static token for that user, printed once for CONTACT_DIRECTUS_TOKEN
 
 Run it yourself with an admin token; it is not stored anywhere:
@@ -35,7 +35,6 @@ FOLDER = "folder_inbox"
 COLLECTION = "contact_messages"
 NAME = "Contact writer"
 SERVICE_USER_EMAIL = "contact-service@kazansky.dev"
-WRITABLE_FIELDS = ["email", "topic", "message", "ip_hash"]
 
 FOLDER_DEF = {
     "collection": FOLDER,
@@ -239,11 +238,13 @@ def setup(request: Request, rotate_token: bool = False, new_token: Callable[[], 
             "policy": policy["id"],
             "collection": COLLECTION,
             "action": "create",
-            "fields": WRITABLE_FIELDS,
-            "permissions": {},
-            "validation": {},
+            # Directus 12 without a license refuses field lists other than "*"
+            # (custom_permission_rules_enabled), so the field limit can't be set here.
+            "fields": ["*"],
+            "permissions": None,
+            "validation": None,
         })
-        log(f"+ create permission on {COLLECTION} ({', '.join(WRITABLE_FIELDS)})")
+        log(f"+ create permission on {COLLECTION} (all fields)")
 
     role = find_one(request, "/roles", {"name": {"_eq": NAME}})
     if role:

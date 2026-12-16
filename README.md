@@ -271,7 +271,7 @@ python3 contact-service/setup_directus.py
 
 It creates:
 - The `folder_inbox` folder and the `contact_messages` collection: `id`, `status` (`new` / `read` / `replied` / `spam`; spam counts as archived), `date_created`, `email`, `topic`, `message` and `ip_hash`.
-- A **Contact writer** policy that can only create `contact_messages` (`email`, `topic`, `message` and `ip_hash`) and can't read anything or open the app.
+- A **Contact writer** policy that can only create `contact_messages` and can't read, update or delete anything or open the app. It covers all fields: Directus 12 without a license refuses permissions limited to some fields (`custom_permission_rules_enabled`), so the token could also set `status` or `date_created` on the messages it creates.
 - A role with that policy, and a token-only user `contact-service@kazansky.dev`.
 
 The script prints `CONTACT_DIRECTUS_TOKEN=…` once. Put it in the host `.env`. Optionally also set `CONTACT_IP_SALT=$(openssl rand -hex 16)` so the same sender keeps the same `ip_hash` across restarts. If you lose the token, run the script again with `--rotate-token`.
