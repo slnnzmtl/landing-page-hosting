@@ -36,6 +36,7 @@ function isContactAnchor(href: string) {
 const homeSections: NavItem[] = [
   { label: 'Work', to: '/#work' },
   { label: 'Services', to: '/#services' },
+  { label: 'Reviews', to: '/#reviews' },
   { label: 'Tools', to: '/#tools' },
 ]
 
