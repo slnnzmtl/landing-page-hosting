@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import AppPageHeader from '~/components/AppPageHeader.vue'
 import ConsolePage from '~/components/console/ConsolePage.vue'
-import ConsoleRail from '~/components/console/ConsoleRail.vue'
-import { consoleUi } from '~/utils/console-ui'
 import { resolveSiteUrl } from '~/utils/seo'
-import { productPath } from '../data/types'
+import ProductCard from '../components/ProductCard.vue'
 import { productsIndexSeo } from '../utils/product-seo'
+
+/** Each card opens its product page; the main button acts straight away (download, install). */
+const DETAILS_LABEL = 'Details and setup'
 
 const portfolio = await requirePortfolio()
 const products = portfolio.products
@@ -32,45 +33,16 @@ usePageSeo(
       :back="{ to: pageCopy.products_index.back_href, label: pageCopy.products_index.back_label }"
     />
 
-    <ul class="m-0 list-none p-0">
+    <ul class="m-0 flex list-none flex-col gap-6 px-5 pb-16 md:gap-8 md:px-8 md:pb-24">
       <li
         v-for="product in products"
         :key="product.slug"
       >
-        <ConsoleRail
-          as="article"
-          :label="product.name"
-          :content-class="`${consoleUi.pane} flex flex-col items-start gap-5`"
-        >
-          <template #rail>
-            <span
-              v-if="product.logo"
-              class="flex size-16 items-center justify-center overflow-hidden rounded-xl border border-console-edge bg-console-panel md:size-[88px]"
-            >
-              <img
-                :src="product.logo.srcThumb || product.logo.src"
-                :alt="product.logo.alt"
-                :width="product.logo.width"
-                :height="product.logo.height"
-                class="size-11 object-contain md:size-16"
-                decoding="async"
-              />
-            </span>
-          </template>
-          <h2 :class="consoleUi.h2">
-            {{ product.name }}
-          </h2>
-          <p :class="consoleUi.body" class="max-w-[60ch]">
-            {{ product.shortDescription }}
-          </p>
-          <AppLink
-            :href="productPath(product.slug)"
-            :aria-label="`${pageCopy.products_index.item_cta}: ${product.name}`"
-            :class="consoleUi.primaryBtn"
-          >
-            {{ pageCopy.products_index.item_cta }}
-          </AppLink>
-        </ConsoleRail>
+        <ProductCard
+          :product="product"
+          :details-label="DETAILS_LABEL"
+          :download-warning-title="pageCopy.product_detail.download_warning_title"
+        />
       </li>
     </ul>
   </ConsolePage>
