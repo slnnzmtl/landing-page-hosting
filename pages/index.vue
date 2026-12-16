@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { homepageSeo, resolveSiteUrl } from '~/utils/seo'
 import { trackHomepageHref } from '~/composables/useHomepageConversion'
-import ConsoleDiary from '~/components/console/ConsoleDiary.vue'
 import ConsoleFooter from '~/components/console/ConsoleFooter.vue'
 import { consoleUi } from '~/utils/console-ui'
 import {
@@ -38,49 +37,51 @@ const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
 
 <template>
   <div class="console relative z-10 min-h-screen w-full font-geist text-base leading-[1.55] text-console-text antialiased">
-    <div class="mx-auto max-w-[1200px] md:border-x md:border-console-line">
+    <div class="mx-auto max-w-[1200px]">
       <!-- Hero -->
-      <section class="flex flex-wrap items-start gap-x-14 gap-y-12 px-5 pb-9 pt-8 md:px-8 md:pb-20 md:pt-[72px]">
-        <div class="flex min-w-0 flex-[1_1_400px] flex-col gap-[18px] md:gap-[22px]">
+      <section class="flex flex-wrap items-center gap-x-10 gap-y-6 px-5 pb-9 pt-5 md:px-8 md:pb-6 md:pt-16">
+        <div class="order-2 flex min-w-0 flex-[1.35_1_480px] flex-col gap-[18px] md:order-1 md:gap-6">
           <p class="console-label m-0 !text-console-mint">
             {{ consoleHero.kicker }} / <span class="inline-block">{{ consoleHero.descriptor }}</span>
           </p>
-          <h1 class="m-0 text-[44px] font-semibold leading-[0.98] tracking-[-0.045em] [text-wrap:balance] md:text-[clamp(40px,5.3vw,68px)]">
+          <h1 class="m-0 text-[46px] font-semibold leading-[0.96] tracking-[-0.05em] [text-wrap:balance] md:text-[clamp(44px,6vw,82px)]">
             {{ consoleHero.headline }}
           </h1>
-          <p class="m-0 max-w-[30em] text-console-soft md:text-lg">
+          <p class="m-0 max-w-[30em] text-console-soft [text-wrap:pretty] md:text-lg">
             <span class="hidden md:inline">{{ consoleHero.intro }}</span>
             <span class="md:hidden">{{ consoleHero.introShort }}</span>
           </p>
-          <div class="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:gap-3 md:pt-1.5">
+          <div class="flex flex-col gap-2.5 md:mt-2 md:flex-row md:flex-wrap md:gap-3">
             <a :href="consoleHero.primary.href" :class="primaryBtn" @click="trackHomepageHref(consoleHero.primary.href)">{{ consoleHero.primary.label }}</a>
             <a :href="consoleHero.secondary.href" :class="ghostBtn">{{ consoleHero.secondary.label }}</a>
           </div>
-          <dl class="m-0 grid grid-cols-1 gap-x-4 gap-y-1.5 text-sm md:mt-2.5 md:grid-cols-[96px_1fr] md:border-t md:border-console-line md:pt-[18px]">
-            <dt class="console-label hidden md:block">
-              Status
-            </dt>
-            <dd class="m-0 text-console-soft [text-wrap:balance] md:text-console-text">
-              {{ consoleHero.availability }}
-            </dd>
-          </dl>
+          <p class="m-0 flex items-center gap-2.5 text-sm text-console-soft">
+            <span class="size-2 flex-none rounded-full bg-console-mint" aria-hidden="true" />
+            {{ consoleHero.availability }}
+          </p>
         </div>
-        <figure id="demo" class="m-0 hidden min-w-0 flex-[1.3_1_460px] flex-col gap-3 md:flex">
-          <ConsoleBookingDemo />
-          <figcaption class="console-label">
-            {{ consoleHero.demoCaption }}
-          </figcaption>
-        </figure>
+        <div class="order-1 flex min-w-0 flex-[1_1_260px] justify-center md:order-2">
+          <img
+            src="/brand/daniel-kazansky-portrait-460w.webp"
+            srcset="/brand/daniel-kazansky-portrait-460w.webp 460w, /brand/daniel-kazansky-portrait-700w.webp 700w"
+            sizes="(min-width: 768px) 340px, 160px"
+            :alt="consoleHero.portraitAlt"
+            width="460"
+            height="571"
+            fetchpriority="high"
+            class="hero-portrait block h-auto w-[160px] md:w-[min(100%,340px)]"
+          />
+        </div>
       </section>
 
       <!-- Employers -->
-      <section aria-label="Previous employers" class="flex flex-wrap border-t border-console-line">
+      <section aria-label="Previous employers" class="flex flex-wrap">
         <div class="hidden flex-none basis-[200px] px-8 pt-7 md:block">
           <p class="console-label m-0">
             Previously
           </p>
         </div>
-        <div class="grid min-w-0 flex-[999_1_560px] grid-cols-1 gap-x-6 gap-y-3.5 p-5 md:grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] md:gap-y-5 md:border-l md:border-console-line md:px-8 md:py-6">
+        <div class="grid min-w-0 flex-[999_1_560px] grid-cols-1 gap-x-6 gap-y-3.5 p-5 md:grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] md:gap-y-5 md:px-8 md:py-6">
           <div v-for="employer in employers" :key="employer.name" class="flex items-center gap-3">
             <img
               :src="employer.logo"
@@ -124,24 +125,16 @@ const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
           <p class="m-0 max-w-[36em] text-console-soft md:text-lg">
             {{ conciera.intro }}
           </p>
-          <figure class="m-0 flex flex-col gap-2.5 md:hidden">
+          <figure id="demo" class="m-0 flex flex-col gap-2.5 md:gap-3">
             <ConsoleBookingDemo />
             <figcaption class="console-label">
               {{ consoleHero.demoCaption }}
             </figcaption>
           </figure>
-          <div class="hidden grid-cols-2 gap-4 md:grid">
-            <figure v-for="still in conciera.stills" :key="still.caption" class="m-0 flex flex-col gap-2.5">
-              <div class="flex-1 rounded-[14px] border border-console-edge bg-console-panel p-4 text-sm leading-[1.45]">
-                <ConsoleDiary :state="still.state" />
-              </div>
-              <figcaption class="console-label">
-                {{ still.caption }}
-              </figcaption>
-            </figure>
-          </div>
           <p class="m-0 flex flex-wrap items-baseline gap-x-7 gap-y-2 text-[15px]">
-            <a href="#demo" :class="link" class="hidden md:inline">Run the booking sandbox</a>
+            <AppLink :href="conciera.ownCaseStudy.href" :class="link">
+              {{ conciera.ownCaseStudy.label }}
+            </AppLink>
             <span class="console-label">{{ conciera.evaluationNote }}</span>
           </p>
 
@@ -183,7 +176,7 @@ const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
         </article>
 
         <!-- Upwork -->
-        <article class="flex flex-wrap items-center gap-x-12 gap-y-9 px-5 pt-11 md:border-t md:border-console-line md:px-8 md:py-14">
+        <article class="flex flex-wrap items-center gap-x-12 gap-y-9 px-5 pt-11 md:px-8 md:py-14">
           <div class="flex min-w-0 flex-[1_1_300px] flex-col gap-3.5">
             <p class="console-label m-0 flex items-center gap-2.5">
               <img
@@ -226,7 +219,7 @@ const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
         </article>
 
         <!-- Subbly -->
-        <article class="flex flex-wrap items-center gap-x-12 gap-y-9 px-5 pt-11 md:border-t md:border-console-line md:px-8 md:py-14">
+        <article class="flex flex-wrap items-center gap-x-12 gap-y-9 px-5 pt-11 md:px-8 md:py-14">
           <div class="order-2 min-w-0 flex-[1.25_1_400px] lg:order-1">
             <ConsoleSubblyPreview />
           </div>
@@ -465,7 +458,7 @@ const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
       </ConsoleRail>
 
       <!-- Contact -->
-      <section id="contact" class="flex flex-col gap-4 px-5 pb-10 pt-14 md:gap-5 md:border-t md:border-console-line md:px-8 md:pb-[72px] md:pt-[88px]">
+      <section id="contact" class="flex flex-col gap-4 px-5 pb-10 pt-14 md:gap-5 md:px-8 md:pb-[72px] md:pt-[88px]">
         <h2 class="m-0 text-[44px] font-semibold leading-[0.98] tracking-[-0.045em] md:text-[clamp(40px,5.6vw,72px)]">
           {{ contact.heading }}
         </h2>
@@ -494,3 +487,11 @@ const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Fade the bottom of the portrait into the page, so the cut-off shoulders don't end on a hard edge. */
+.hero-portrait {
+  -webkit-mask-image: linear-gradient(#000 72%, transparent 97%);
+  mask-image: linear-gradient(#000 72%, transparent 97%);
+}
+</style>

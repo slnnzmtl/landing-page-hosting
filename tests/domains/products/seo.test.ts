@@ -254,6 +254,7 @@ describe('sitemap and robots', () => {
     expect(sitemapPaths(productSlugs, caseSlugs)).toContain('/experience')
     expect(sitemapPaths(productSlugs, caseSlugs)).toContain('/projects')
     expect(sitemapPaths(productSlugs, caseSlugs)).toContain('/products')
+    expect(sitemapPaths(productSlugs, caseSlugs)).toContain('/contact')
     expect(sitemapPaths(productSlugs, caseSlugs)).toContain('/products/sample-converter')
     expect(sitemapPaths(productSlugs, caseSlugs)).toContain('/projects/sample-flagship-case')
     expect(xml).toContain('<loc>https://kazansky.dev/</loc>')

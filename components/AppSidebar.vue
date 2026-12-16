@@ -2,8 +2,8 @@
 import { nextTick, ref, watch } from 'vue'
 import { useHomepageUi } from '~/composables/useHomepageUi'
 import { isNavItemActive, parseAppLink, splitSiteNav } from '~/utils/app-link'
-import { activeSection, scrollHomeToTop, scrollToAnchor } from '~/utils/silent-hash'
-import { consoleHero } from '~/data/console-homepage'
+import { scrollHomeToTop, scrollToAnchor } from '~/utils/silent-hash'
+import { CONTACT_PATH, caseDemos, consoleHero } from '~/data/console-homepage'
 
 const router = useRouter()
 const { interactiveTransition, linkFocus, outboundAttrs } = useHomepageUi()
@@ -22,12 +22,17 @@ watch(routePath, () => {
 
 type NavItem = { label: string, to: string }
 
+// Directus still stores Contact as the old in-page anchor; the menu opens the contact page.
 const navItems = computed(() =>
   (portfolio.value?.homepage.navItems || []).map(item => ({
     label: item.label,
-    to: item.href,
+    to: isContactAnchor(item.href) ? CONTACT_PATH : item.href,
   })),
 )
+
+function isContactAnchor(href: string) {
+  return href === '#contact' || href === '/#contact'
+}
 const homeSections: NavItem[] = [
   { label: 'Work', to: '/#work' },
   { label: 'Services', to: '/#services' },
@@ -37,10 +42,16 @@ const homeSections: NavItem[] = [
 /** Sections of the open page, shown under its own menu entry. */
 const pageSections = computed<NavItem[]>(() => {
   if (routePath.value === '/') return homeSections
-  return (currentCase.value?.sections || []).map(section => ({
-    label: section.eyebrow || section.heading,
-    to: `${routePath.value}#${section.anchor}`,
-  }))
+  const caseStudy = currentCase.value
+  if (!caseStudy) return []
+  const demo = caseDemos[caseStudy.slug]
+  return caseStudy.sections.flatMap((section) => {
+    const items = [{ label: section.eyebrow || section.heading, to: `${routePath.value}#${section.anchor}` }]
+    if (demo?.afterAnchor === section.anchor) {
+      items.push({ label: demo.label, to: `${routePath.value}#${demo.anchor}` })
+    }
+    return items
+  })
 })
 
 const groupedNav = computed(() => {
@@ -112,9 +123,7 @@ async function onNavClick(item: NavItem, event: MouseEvent) {
     return
   }
 
-  // Every inner page ends with its own contact block, so Contact stays on the page.
-  const here = path === routePath.value || (hash === '#contact' && document.getElementById('contact'))
-  if (hash && here) {
+  if (hash && path === routePath.value) {
     event.preventDefault()
     await scrollToAnchor(hash, {
       path: routePath.value,
@@ -154,7 +163,7 @@ onUnmounted(() => {
   document.body.style.overflow = previousMenuOverflow
 })
 
-/** Scroll spy for the open page's sections. Contact on the homepage keeps its own spy. */
+/** Scroll spy for the open page's sections. */
 const currentSection = ref('')
 let sectionTicking = false
 
@@ -183,23 +192,16 @@ watch(routePath, () => {
   if (import.meta.client) nextTick(syncSection)
 })
 
-const contactInView = computed(() => routePath.value === '/' && activeSection.value === '#contact')
-
-function isContact(item: NavItem) {
-  return parseAppLink(item.to).hash === '#contact'
-}
-
 function isActive(item: NavItem) {
-  return isContact(item) ? contactInView.value : isNavItemActive(item.to, routePath.value, '')
+  return isNavItemActive(item.to, routePath.value, '')
 }
 
 function isSectionActive(item: NavItem) {
-  return !contactInView.value && currentSection.value === item.to
+  return currentSection.value === item.to
 }
 
 function ariaCurrent(item: NavItem) {
-  if (!isActive(item)) return undefined
-  return isContact(item) ? 'location' : 'page'
+  return isActive(item) ? 'page' : undefined
 }
 
 type Variant = 'overlay' | 'rail'
@@ -235,7 +237,7 @@ function utilityClass(variant: Variant) {
     <NuxtLink
       to="/"
       :class="linkFocus"
-      class="inline-flex min-h-11 items-center gap-2.5 rounded text-[15px] font-semibold text-console-text no-underline"
+      class="logo-link inline-flex min-h-11 items-center gap-2.5 rounded text-[15px] font-semibold text-console-text no-underline"
       @click="onNavClick({ label: 'Home', to: '/' }, $event)"
     >
       <img
@@ -243,7 +245,7 @@ function utilityClass(variant: Variant) {
         alt=""
         width="32"
         height="32"
-        class="size-8 flex-none rounded-full object-cover"
+        class="logo-head size-8 flex-none rounded-full object-cover"
       />
       {{ consoleHero.name }}
     </NuxtLink>
@@ -329,7 +331,7 @@ function utilityClass(variant: Variant) {
       <NuxtLink
         to="/"
         :class="linkFocus"
-        class="mb-8 flex items-center gap-2.5 rounded text-[15px] font-semibold leading-tight text-console-text no-underline"
+        class="logo-link mb-8 flex items-center gap-2.5 whitespace-nowrap rounded text-[15px] font-semibold leading-tight text-console-text no-underline"
         @click="onNavClick({ label: 'Home', to: '/' }, $event)"
       >
         <img
@@ -337,7 +339,7 @@ function utilityClass(variant: Variant) {
           alt=""
           width="36"
           height="36"
-          class="size-9 flex-none rounded-full object-cover"
+          class="logo-head size-9 flex-none rounded-full object-cover"
         />
         {{ consoleHero.name }}
       </NuxtLink>
@@ -396,5 +398,37 @@ function utilityClass(variant: Variant) {
 .nav-menu-enter-from,
 .nav-menu-leave-to {
   opacity: 0;
+}
+
+/* Logo: an eager "yes, yes!" nod on hover or keyboard focus. */
+.logo-link {
+  perspective: 240px;
+}
+
+.logo-head {
+  transform-origin: 50% 85%;
+}
+
+.logo-link:hover .logo-head,
+.logo-link:focus-visible .logo-head {
+  animation: logo-nod 900ms cubic-bezier(0.36, 0, 0.3, 1);
+}
+
+@keyframes logo-nod {
+  0% { transform: none; }
+  12% { transform: translateY(-2px) rotateX(-14deg) rotate(-3deg); }
+  28% { transform: translateY(2px) rotateX(28deg) rotate(2deg) scaleY(0.94); }
+  42% { transform: translateY(-1px) rotateX(-10deg) rotate(-2deg); }
+  58% { transform: translateY(2px) rotateX(24deg) rotate(3deg) scaleY(0.95); }
+  72% { transform: translateY(-1px) rotateX(-6deg) rotate(-4deg); }
+  86% { transform: rotate(-6deg); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-link:hover .logo-head,
+  .logo-link:focus-visible .logo-head {
+    animation: none;
+  }
 }
 </style>

@@ -32,12 +32,15 @@ const resourceLinks = computed(() => links.value.filter(link => !isRepositoryLin
 const show = computed(() =>
   Boolean(claims.value.length || links.value.length || props.stackTags?.length),
 )
+
+/** Without approved claims the block holds only links and tags, so it is not called outcomes. */
+const hasClaims = computed(() => claims.value.length > 0)
 </script>
 
 <template>
   <ConsoleRail
     v-if="show"
-    label="Outcomes"
+    :label="hasClaims ? 'Outcomes' : 'Resources'"
     aria-labelledby="case-claims-heading"
     :content-class="`${consoleUi.pane} space-y-6`"
   >
@@ -45,7 +48,7 @@ const show = computed(() =>
       id="case-claims-heading"
       :class="consoleUi.h2"
     >
-      {{ heading }}
+      {{ hasClaims ? heading : 'Related' }}
     </h2>
 
     <div
@@ -63,9 +66,13 @@ const show = computed(() =>
 
     <div
       v-if="stackTags?.length || resourceLinks.length"
-      class="space-y-3 border-t border-console-line pt-6"
+      class="space-y-3"
+      :class="hasClaims ? 'border-t border-console-line pt-6' : ''"
     >
-      <p class="console-label m-0 !text-console-mint">
+      <p
+        v-if="hasClaims"
+        class="console-label m-0 !text-console-mint"
+      >
         Resources
       </p>
       <ul

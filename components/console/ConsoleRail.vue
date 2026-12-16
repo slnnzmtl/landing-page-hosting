@@ -17,7 +17,7 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <component :is="as" :id="sectionId" class="flex flex-wrap border-t border-console-line">
+  <component :is="as" :id="sectionId" class="flex flex-wrap">
     <div class="box-border w-full px-5 pt-11 md:w-[200px] md:flex-none md:px-8" :class="railClass ?? 'md:pt-14'">
       <slot name="rail">
         <p class="console-label m-0">
@@ -27,7 +27,7 @@ withDefaults(defineProps<{
         </p>
       </slot>
     </div>
-    <div class="box-border min-w-0 flex-[999_1_560px] md:border-l md:border-console-line" :class="contentClass">
+    <div class="box-border min-w-0 flex-[999_1_560px]" :class="contentClass">
       <slot />
     </div>
   </component>

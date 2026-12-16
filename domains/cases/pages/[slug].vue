@@ -4,6 +4,8 @@ import CaseClaims from '../components/CaseClaims.vue'
 import ConsolePage from '~/components/console/ConsolePage.vue'
 import MediaLightbox from '~/components/media/MediaLightbox.vue'
 import CaseSectionRenderer from '../components/sections/CaseSectionRenderer.vue'
+import CaseDemoSection from '../components/sections/CaseDemoSection.vue'
+import { caseDemos } from '~/data/console-homepage'
 import { caseDetailSeo } from '../utils/case-seo'
 import {
   openCaseLightboxKey,
@@ -26,6 +28,8 @@ if (!caseStudy) {
     statusMessage: 'Case not found',
   })
 }
+
+const demo = caseDemos[slug]
 
 const home = portfolio.homepage
 const siteUrl = resolveSiteUrl(useRuntimeConfig().public.siteUrl as string)
@@ -60,11 +64,16 @@ provide(openCaseLightboxKey, openLightbox)
       :homepage="home"
     />
 
-    <CaseSectionRenderer
+    <template
       v-for="section in caseStudy.sections"
       :key="section.id"
-      :section="section"
-    />
+    >
+      <CaseSectionRenderer :section="section" />
+      <CaseDemoSection
+        v-if="demo?.afterAnchor === section.anchor"
+        :demo="demo"
+      />
+    </template>
 
     <CaseClaims
       :heading="home.proofHeading"

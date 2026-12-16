@@ -7,8 +7,6 @@
  * Upwork specifics, recommendation permission) are deliberately absent.
  */
 
-import type { BookingState } from '~/utils/booking-demo'
-
 export const CONTACT_EMAIL = 'kazanskydaniel@gmail.com'
 export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}?subject=Project%20inquiry`
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/daniel-kazansky/'
@@ -18,7 +16,7 @@ export const EXPERIENCE_PATH = '/experience'
 export const consoleSeo = {
   title: 'Daniel Kazansky | Senior Product Engineer · SaaS & AI',
   description:
-    'I build SaaS features and AI assistants. Senior product engineer: credentials at Upwork, merchant onboarding at Subbly, and Conciera, a chat and voice receptionist for clinics.',
+    'I build SaaS features and AI assistants. Senior product engineer: credentials at Upwork, merchant onboarding at Subbly, and Conciera, a multi-channel front desk for clinics.',
 }
 
 export const consoleOgImage = {
@@ -34,10 +32,11 @@ export const consoleHero = {
   descriptor: 'SaaS · Conversational AI',
   headline: 'I build SaaS features and AI assistants.',
   intro:
-    'At Upwork, I helped freelancers claim professional credentials. At Subbly, I built an AI assistant for merchant onboarding. Today I’m working with a team on Conciera, a chat and voice receptionist for clinics.',
+    'At Upwork, I helped freelancers claim professional credentials. At Subbly, I built an AI assistant for merchant onboarding. Today I’m working with a team on Conciera, a front desk for clinics that answers patients by phone, WhatsApp, web chat and browser calls.',
   introShort:
-    'I worked on credentials at Upwork and onboarding at Subbly. Now I’m building Conciera with a team to help clinics handle bookings by chat and voice.',
-  availability: 'Available for part-time work · Remote from Southeast Asia',
+    'I worked on credentials at Upwork and onboarding at Subbly. Now I’m building Conciera with a team: a front desk that handles clinic bookings by phone, WhatsApp and web chat.',
+  availability: 'Available for part-time work',
+  portraitAlt: 'Daniel Kazansky',
   primary: { label: 'Discuss a project', href: CONTACT_MAILTO },
   secondary: { label: 'See selected work', href: '#work' },
   demoCaption: 'Try changing the day. When you confirm, watch the diary update.',
@@ -58,15 +57,15 @@ export const employers: Employer[] = [
 ]
 
 export const conciera = {
-  kicker: 'Conciera · chat and voice booking for clinics · in progress with a team',
+  kicker: 'Conciera · multi-channel front desk for clinics · in progress with a team',
   heading: 'What happens when a patient changes their mind?',
   intro:
-    'I’m building Conciera with a team. Try changing the requested day before confirming a visit. The chat and clinic diary use fictional data.',
+    'I’m building Conciera with a team: one front desk for phone, WhatsApp, web chat and browser calls. Try changing the requested day before confirming a visit. The chat and clinic diary use fictional data.',
   evaluationNote: 'Conciera’s December 2026 evaluation set contains 139 hand-written conversation cases.',
-  stills: [
-    { caption: 'Before · Thursday requested, nothing booked', state: { step: 'ask', time: null } },
-    { caption: 'After · Friday booked once, Thursday open again', state: { step: 'friday', time: '2:00 pm' } },
-  ] satisfies Array<{ caption: string, state: BookingState }>,
+  ownCaseStudy: {
+    label: 'Read the Conciera case study',
+    href: '/projects/conciera',
+  },
   earlierKicker: 'Earlier clinic project · Telegram and EspoCRM',
   started: {
     title: 'Where it started',
@@ -90,6 +89,27 @@ export const conciera = {
   caseStudy: {
     label: 'Read the earlier clinic case study',
     href: '/projects/ai-appointment-crm-automation',
+  },
+}
+
+/** Live sandboxes shown inside a Directus case page, after the named section. */
+export interface CaseDemo {
+  anchor: string
+  afterAnchor: string
+  label: string
+  heading: string
+  intro: string
+  caption: string
+}
+
+export const caseDemos: Record<string, CaseDemo> = {
+  conciera: {
+    anchor: 'demo',
+    afterAnchor: 'how-it-works',
+    label: 'Demo',
+    heading: 'Try the booking sandbox',
+    intro: 'Ask for one day, then change your mind before you confirm. The chat and clinic diary use fictional data.',
+    caption: consoleHero.demoCaption,
   },
 }
 
@@ -188,4 +208,22 @@ export const tools = {
 export const contact = {
   heading: 'What’s stuck in your product?',
   body: 'Tell me what you’re building, where you’re stuck and when you need it working. I’ll suggest a first paid milestone.',
+}
+
+export const CONTACT_PATH = '/contact'
+
+export const contactPage = {
+  seoTitle: 'Contact | Daniel Kazansky',
+  seoDescription:
+    'Tell Daniel Kazansky what you’re building, where you’re stuck and when you need it working. Answer a few questions and get an email draft to send.',
+  messageLabel: 'Tell me about it',
+  messageHint: 'What you’re building, where you’re stuck and when you need it working.',
+  messagePlaceholder:
+    'For example: We run a booking app for clinics. Patients drop off when they try to reschedule, and we’d like it fixed before our March launch.',
+  needLegend: 'What do you need?',
+  needPrompt: 'Pick one to see what we’d start with.',
+  draftHeading: 'Your email draft',
+  openLabel: 'Open in your email app',
+  privacyNote: 'This page doesn’t send anything. You check the email and send it yourself.',
+  copyFailed: 'Your browser blocked copying. Select the text and copy it yourself.',
 }

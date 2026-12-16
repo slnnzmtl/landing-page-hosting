@@ -18,7 +18,7 @@ useHead({
   <div
     class="relative grid min-h-screen w-full grid-cols-[minmax(0,1fr)] bg-black"
     :class="[
-      showSiteChrome ? 'font-geist xl:grid-cols-[11rem_minmax(0,1fr)]' : '',
+      showSiteChrome ? 'font-geist xl:grid-cols-[13rem_minmax(0,1fr)]' : '',
     ]"
   >
     <a

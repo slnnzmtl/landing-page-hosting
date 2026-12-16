@@ -232,7 +232,7 @@ const benefitsHeading = computed(() => (
 
     <p
       v-if="project.launch?.trademark"
-      class="m-0 border-t border-console-line px-5 py-6 text-[13px] leading-relaxed text-console-muted md:px-8"
+      class="m-0 px-5 py-6 text-[13px] leading-relaxed text-console-muted md:px-8"
     >
       {{ project.launch.trademark }}
     </p>

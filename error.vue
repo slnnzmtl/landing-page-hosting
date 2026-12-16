@@ -19,7 +19,7 @@ const handleError = () => clearError({ redirect: '/' })
 <template>
   <div class="console relative min-h-screen bg-black font-geist text-base leading-[1.55] text-console-text antialiased">
     <StarBackdrop />
-    <main class="relative z-10 mx-auto flex min-h-screen max-w-[1200px] flex-col items-start justify-center gap-5 px-5 py-16 md:border-x md:border-console-line md:px-8">
+    <main class="relative z-10 mx-auto flex min-h-screen max-w-[1200px] flex-col items-start justify-center gap-5 px-5 py-16 md:px-8">
       <p :class="consoleUi.labelMint">
         Error {{ props.error.statusCode || 500 }}
       </p>

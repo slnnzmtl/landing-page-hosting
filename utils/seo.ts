@@ -246,6 +246,30 @@ export function seoHead(siteUrl: string, page: PageSeo, siteName = SITE_NAME) {
   }
 }
 
+export function contactPageSeo(
+  siteUrl: string,
+  options: { title: string, description: string },
+): PageSeo {
+  const path = '/contact'
+  const url = absoluteUrl(siteUrl, path)
+  return {
+    title: options.title,
+    description: options.description,
+    path,
+    robots: 'index, follow',
+    ogType: 'website',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'ContactPage',
+      'name': options.title,
+      'description': options.description,
+      url,
+      'isPartOf': { '@id': websiteId(siteUrl) },
+      'about': { '@id': personId(siteUrl) },
+    },
+  }
+}
+
 export function sitemapPaths(
   productSlugs: string[] = [],
   caseSlugs: string[] = [],
@@ -255,6 +279,7 @@ export function sitemapPaths(
     '/experience',
     '/projects',
     '/products',
+    '/contact',
     ...productSlugs.map(slug => `/products/${slug}`),
     ...caseSlugs.map(slug => `/projects/${slug}`),
   ]

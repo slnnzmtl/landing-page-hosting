@@ -18,7 +18,7 @@ withDefaults(defineProps<{
     :is="as"
     class="console relative z-10 w-full font-geist text-base leading-[1.55] text-console-text antialiased"
   >
-    <div class="mx-auto flex min-h-screen max-w-[1200px] flex-col md:border-x md:border-console-line">
+    <div class="mx-auto flex min-h-screen max-w-[1200px] flex-col">
       <slot />
       <HomeContact v-if="contact" :contact="contact" />
       <ConsoleFooter class="mt-auto" />

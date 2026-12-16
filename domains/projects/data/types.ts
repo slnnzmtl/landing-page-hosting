@@ -12,8 +12,9 @@ export interface ProjectSummary {
   hasCaseStudy: boolean
 }
 
-export function projectSummaryCategory(project: Pick<ProjectSummary, 'track' | 'hasCaseStudy'>): string {
-  if (project.hasCaseStudy) return 'Client case study'
+/** A case study is a client's unless the CMS role says Daniel founded the product. */
+export function projectSummaryCategory(project: Pick<ProjectSummary, 'track' | 'hasCaseStudy' | 'role'>): string {
+  if (project.hasCaseStudy) return /\bfounder\b/i.test(project.role || '') ? 'Founder case study' : 'Client case study'
   if (project.track === 'open_source') return 'Open-source platform'
   if (project.track === 'enterprise') return 'Enterprise project'
   return 'Independent project'

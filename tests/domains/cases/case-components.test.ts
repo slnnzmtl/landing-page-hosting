@@ -66,6 +66,24 @@ describe('case composition', () => {
     expect(wrapper.find('[aria-label="Case repository links"] a').classes()).toContain('px-6')
   })
 
+  it('calls a block without claims Related, not Outcomes', () => {
+    const wrapper = mount(CaseClaims, {
+      props: {
+        heading: 'Selected outcomes',
+        claims: [],
+        stackTags: ['Voice'],
+        links: [{ label: 'Earlier case', href: '/projects/earlier' }],
+      },
+      global: { stubs: { NuxtLink: nuxtLinkStub } },
+    })
+
+    expect(wrapper.find('h2').text()).toBe('Related')
+    expect(wrapper.text()).toContain('Resources')
+    expect(wrapper.text()).not.toContain('Outcomes')
+    expect(wrapper.text()).not.toContain('Selected outcomes')
+    expect(wrapper.text()).toContain('Earlier case')
+  })
+
   it('does not render an empty claims/resources section', () => {
     const wrapper = mount(CaseClaims, {
       props: { heading: 'Selected outcomes', claims: [], links: [], stackTags: [] },

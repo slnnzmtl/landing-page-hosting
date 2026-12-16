@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { diaryFor, slotNote, type BookingState, type SlotKind } from '~/utils/booking-demo'
 
-/** The clinic diary columns, shared by the interactive demo and the before/after stills. */
+/** The clinic diary columns shown inside the booking demo. */
 const props = defineProps<{ state: BookingState }>()
 
 const diary = computed(() => diaryFor(props.state))

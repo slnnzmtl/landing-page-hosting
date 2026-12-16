@@ -39,8 +39,8 @@ function onContactClick(href: string) {
     id="contact"
     aria-labelledby="contact-heading"
     :class="compact
-      ? 'flex flex-col gap-5 border-t border-console-line px-5 py-7 sm:flex-row sm:items-center sm:justify-between sm:gap-8 md:px-8'
-      : 'flex flex-col gap-4 border-t border-console-line px-5 pb-11 pt-14 md:gap-5 md:px-8 md:pb-[72px] md:pt-[88px]'"
+      ? 'flex flex-col gap-5 px-5 py-7 sm:flex-row sm:items-center sm:justify-between sm:gap-8 md:px-8'
+      : 'flex flex-col gap-4 px-5 pb-11 pt-14 md:gap-5 md:px-8 md:pb-[72px] md:pt-[88px]'"
   >
     <h2
       id="contact-heading"
