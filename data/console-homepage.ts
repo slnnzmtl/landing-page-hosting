@@ -12,6 +12,7 @@ export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}?subject=Project%20inquiry
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/daniel-kazansky/'
 export const GITHUB_URL = 'https://github.com/slnnzmtl'
 export const EXPERIENCE_PATH = '/experience'
+export const CONTACT_PATH = '/contact'
 
 export const consoleSeo = {
   title: 'Daniel Kazansky | Senior Product Engineer · SaaS & AI',
@@ -37,7 +38,7 @@ export const consoleHero = {
     'I worked on credentials at Upwork and onboarding at Subbly. Now I’m building Conciera with a team: a front desk that handles clinic bookings by phone, WhatsApp and web chat.',
   availability: 'Available for part-time work',
   portraitAlt: 'Daniel Kazansky',
-  primary: { label: 'Discuss a project', href: CONTACT_MAILTO },
+  primary: { label: 'Discuss a project', href: CONTACT_PATH },
   secondary: { label: 'See selected work', href: '#work' },
   demoCaption: 'Try changing the day. When you confirm, watch the diary update.',
 }
@@ -209,8 +210,6 @@ export const contact = {
   heading: 'What’s stuck in your product?',
   body: 'Tell me what you’re building, where you’re stuck and when you need it working. I’ll suggest a first paid milestone.',
 }
-
-export const CONTACT_PATH = '/contact'
 
 export const contactPage = {
   seoTitle: 'Contact | Daniel Kazansky',

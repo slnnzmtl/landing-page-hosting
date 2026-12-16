@@ -6,6 +6,7 @@ import { consoleUi } from '~/utils/console-ui'
 import {
   CONTACT_EMAIL,
   CONTACT_MAILTO,
+  CONTACT_PATH,
   LINKEDIN_URL,
   conciera,
   consoleHero,
@@ -52,7 +53,7 @@ const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
             <span class="md:hidden">{{ consoleHero.introShort }}</span>
           </p>
           <div class="flex flex-col gap-2.5 md:mt-2 md:flex-row md:flex-wrap md:gap-3">
-            <a :href="consoleHero.primary.href" :class="primaryBtn" @click="trackHomepageHref(consoleHero.primary.href)">{{ consoleHero.primary.label }}</a>
+            <NuxtLink :to="consoleHero.primary.href" :class="primaryBtn" @click="trackHomepageHref(consoleHero.primary.href, { contact: true })">{{ consoleHero.primary.label }}</NuxtLink>
             <a :href="consoleHero.secondary.href" :class="ghostBtn">{{ consoleHero.secondary.label }}</a>
           </div>
           <p class="m-0 flex items-center gap-2.5 text-sm text-console-soft">
@@ -466,7 +467,7 @@ const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
           {{ contact.body }}
         </p>
         <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:gap-x-7 md:pt-2.5">
-          <a :href="CONTACT_MAILTO" :class="primaryBtn" @click="trackHomepageHref(CONTACT_MAILTO)">Discuss a project</a>
+          <NuxtLink :to="CONTACT_PATH" :class="primaryBtn" @click="trackHomepageHref(CONTACT_PATH, { contact: true })">Discuss a project</NuxtLink>
           <a
             :href="CONTACT_MAILTO"
             :class="link"
