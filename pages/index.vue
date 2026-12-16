@@ -56,19 +56,18 @@ const phoneTools = [
   <div class="console relative z-10 min-h-screen w-full font-geist text-base leading-[1.55] text-console-text antialiased">
     <div class="mx-auto max-w-[1200px]">
       <!-- Hero -->
-      <section class="flex flex-wrap items-center gap-x-10 gap-y-6 px-5 pb-9 pt-5 md:px-8 md:pb-6 md:pt-16">
-        <div class="order-2 flex min-w-0 flex-[1.35_1_480px] flex-col gap-[18px] md:order-1 md:gap-6">
+      <section class="flex flex-wrap items-center gap-x-10 gap-y-6 px-5 pb-9 pt-5 md:px-8 md:pb-16 md:pt-20">
+        <div class="order-2 flex min-w-0 flex-[1.35_1_480px] flex-col gap-[18px] md:order-1 md:gap-7">
           <p class="console-label m-0 !text-console-mint">
             {{ consoleHero.kicker }} / <span class="inline-block">{{ consoleHero.descriptor }}</span>
           </p>
-          <h1 class="m-0 text-[46px] font-semibold leading-[0.96] tracking-[-0.05em] [text-wrap:balance] md:text-[clamp(44px,6vw,82px)]">
+          <h1 class="m-0 text-[46px] font-semibold leading-[0.96] tracking-[-0.05em] [text-wrap:balance] md:text-[clamp(44px,5.6vw,76px)]">
             {{ consoleHero.headline }}
           </h1>
-          <p class="m-0 max-w-[30em] text-console-soft [text-wrap:pretty] md:text-lg">
-            <span class="hidden md:inline">{{ consoleHero.intro }}</span>
-            <span class="md:hidden">{{ consoleHero.introShort }}</span>
+          <p class="m-0 max-w-[28em] text-console-soft [text-wrap:pretty] md:text-lg">
+            {{ consoleHero.intro }}
           </p>
-          <div class="flex flex-col gap-2.5 md:mt-2 md:flex-row md:flex-wrap md:gap-3">
+          <div class="flex flex-col gap-2.5 md:mt-3 md:flex-row md:flex-wrap md:gap-3">
             <NuxtLink :to="consoleHero.primary.href" :class="primaryBtn" @click="trackHomepageHref(consoleHero.primary.href, { contact: true })">{{ consoleHero.primary.label }}</NuxtLink>
             <a :href="consoleHero.secondary.href" :class="ghostBtn">{{ consoleHero.secondary.label }}</a>
           </div>

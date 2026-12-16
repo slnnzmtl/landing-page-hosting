@@ -34,9 +34,7 @@ export const consoleHero = {
   descriptor: 'SaaS · Conversational AI',
   headline: 'I build SaaS features and AI assistants.',
   intro:
-    'At Upwork, I helped freelancers claim professional credentials. At Subbly, I built an AI assistant for merchant onboarding. Today I’m working with a team on Conciera, a front desk for clinics that answers patients by phone, WhatsApp, web chat and browser calls.',
-  introShort:
-    'I worked on credentials at Upwork and onboarding at Subbly. Now I’m building Conciera with a team: a front desk that handles clinic bookings by phone, WhatsApp and web chat.',
+    'I’ve shipped marketplace features at Upwork and AI-powered onboarding at Subbly. Today, I’m building Conciera, an AI front desk for clinics.',
   availability: 'Available for part-time work',
   portraitAlt: 'Daniel Kazansky',
   primary: { label: 'Discuss a project', href: CONTACT_PATH },
