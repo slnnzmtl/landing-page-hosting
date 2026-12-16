@@ -16,12 +16,12 @@ jobs:
     steps:
       - name: Trigger redeploy hook
         env:
-          REDEPLOY_TOKEN: ${{ secrets.REDEPLOY_TOKEN }}
+          REDEPLOY_TOKEN: ${{ secrets.REDEPLOY_HOOK_TOKEN }}
         run: |
           # Strip stray whitespace/newlines picked up when pasting the secret
           REDEPLOY_TOKEN="$(printf '%s' "$REDEPLOY_TOKEN" | tr -d '[:space:]')"
           if [ -z "$REDEPLOY_TOKEN" ]; then
-            echo "::error::REDEPLOY_TOKEN secret is not set"
+            echo "::error::REDEPLOY_HOOK_TOKEN secret is not set"
             exit 1
           fi
           curl --fail-with-body --silent --show-error \
