@@ -210,8 +210,8 @@ export const contact = {
 }
 
 export const contactPage = {
-  // Enable when POST /api/contact forwards to Directus and returns { ok: true }.
-  directSubmissionEnabled: false,
+  // POST /api/contact is served by contact-service/ (Caddy proxy) and saves to Directus.
+  directSubmissionEnabled: true,
   seoTitle: 'Contact | Daniel Kazansky',
   seoDescription: 'Contact Daniel Kazansky about a SaaS feature, an AI integration or ongoing part-time engineering work.',
   availability: 'Part-time · Up to 20 hours/week',

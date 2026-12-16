@@ -257,6 +257,58 @@ Production serves `.output/public` from the `landing-hosting` container on `127.
 
 Deploy finance separately via `personal-finance`.
 
+### Contact form (`contact-service/`)
+
+The site is static, so `/contact` posts to `POST /api/contact`, which Caddy proxies to a small Python service on `127.0.0.1:8084`. The service checks the fields, ignores honeypot hits, limits each IP to 5 messages per 10 minutes, and saves the message to the Directus collection `contact_messages` with a create-only token. Logs hold the outcome and a salted IP hash, never the message or the email. Read messages in Directus; there is no email notification.
+
+#### Directus setup (once)
+
+Run the setup script with a Directus **admin** token. It asks for the token, or reads `DIRECTUS_ADMIN_TOKEN` from the shell, and doesn't save it. Running it again is safe: it skips anything that already exists.
+
+```bash
+python3 contact-service/setup_directus.py
+```
+
+It creates:
+- The `folder_inbox` folder and the `contact_messages` collection: `id`, `status` (`new` / `read` / `replied` / `spam`; spam counts as archived), `date_created`, `email`, `topic`, `message` and `ip_hash`.
+- A **Contact writer** policy that can only create `contact_messages` (`email`, `topic`, `message` and `ip_hash`) and can't read anything or open the app.
+- A role with that policy, and a token-only user `contact-service@kazansky.dev`.
+
+The script prints `CONTACT_DIRECTUS_TOKEN=…` once. Put it in the host `.env`. Optionally also set `CONTACT_IP_SALT=$(openssl rand -hex 16)` so the same sender keeps the same `ip_hash` across restarts. If you lose the token, run the script again with `--rotate-token`.
+
+#### Enable the service
+
+```bash
+mkdir -p logs   # the unit can only write here
+sudo cp contact-service/contact-service.service /etc/systemd/system/landing-contact-service.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now landing-contact-service
+```
+
+Add the route to the `kazansky.dev` block in [`01-reverse-proxy`](../../01-reverse-proxy/Caddyfile), next to the `/hooks/*` handler and before the catch-all proxy to `:8082`, then reload Caddy:
+
+```caddy
+handle /api/contact {
+	reverse_proxy 127.0.0.1:8084
+}
+```
+
+```bash
+cd ../../01-reverse-proxy && docker compose up -d --force-recreate
+```
+
+Smoke-check, then delete the test row in Directus:
+
+```bash
+curl -sS http://127.0.0.1:8084/health
+curl -sS -X POST https://kazansky.dev/api/contact -H 'Content-Type: application/json' \
+  -d '{"email":"test@example.com","message":"Smoke test","topic":"Test","website":""}'
+# expect {"ok": true}
+journalctl -u landing-contact-service -f
+```
+
+Local development: run `python3 contact-service/contact_service.py` with `CONTACT_DIRECTUS_TOKEN` in `.env`; `pnpm dev` proxies `/api/contact` to it. Tests: `python3 -m unittest discover -s contact-service`.
+
 ### Refresh CMS content without a git push
 
 Because the site is fully static, published Directus changes do not appear on kazansky.dev until another `nuxt generate` runs (image rebuild). `rebuild.sh` passes a unique `CMS_CACHEBUST` build arg so Docker does not reuse a cached generate when only Directus content changed. Typical delay is the generate + Docker build time (a few minutes). After the rebuild finishes, hard-refresh the page if a tab still shows the previous payload.

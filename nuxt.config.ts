@@ -79,6 +79,10 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    // Production: Caddy sends /api/contact to contact-service/. Dev: run it on :8084.
+    devProxy: {
+      '/api/contact': { target: 'http://127.0.0.1:8084/api/contact', changeOrigin: true },
+    },
     prerender: {
       // Explicit routes required: crawlLinks is false; service is client-only (ssr: false)
       // Product slugs are appended in nitro:config during generate (CMS-driven).

@@ -1,0 +1,25 @@
+[Unit]
+Description=kazansky.dev contact form service
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/containers/02-private/landing-page-hosting
+Environment=CONTACT_SERVICE_HOST=127.0.0.1
+Environment=CONTACT_SERVICE_PORT=8084
+ExecStart=/usr/bin/python3 /root/containers/02-private/landing-page-hosting/contact-service/contact_service.py
+SyslogIdentifier=landing-contact-service
+StandardOutput=journal
+StandardError=journal
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+ProtectHome=read-only
+# Only its own log file needs writing; it reads CONTACT_DIRECTUS_TOKEN from the repo .env.
+ReadWritePaths=/root/containers/02-private/landing-page-hosting/logs
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target
