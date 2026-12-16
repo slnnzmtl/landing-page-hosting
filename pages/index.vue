@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { homepageSeo, resolveSiteUrl } from '~/utils/seo'
 import { trackHomepageHref } from '~/composables/useHomepageConversion'
+import ConsoleReviews from '~/components/console/ConsoleReviews.vue'
 import ConsoleFooter from '~/components/console/ConsoleFooter.vue'
 import { consoleUi } from '~/utils/console-ui'
 import {
@@ -14,7 +15,6 @@ import {
   consoleSeo,
   contact,
   employers,
-  recommendation,
   services,
   stack,
   subbly,
@@ -304,32 +304,26 @@ const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
         </details>
       </ConsoleRail>
 
-      <!-- Recommendation -->
+      <!-- Reviews -->
       <ConsoleRail
-        label="Recommendation"
+        section-id="reviews"
+        label="Reviews"
         class="mt-11 md:mt-0"
-        rail-class="hidden md:block md:pt-10"
-        content-class="flex items-center gap-3.5 p-5 md:gap-4 md:p-8"
+        content-class="flex flex-col gap-[18px] px-5 pb-5 pt-[18px] md:gap-7 md:px-8 md:py-14"
       >
-        <img
-          src="/images/experience/upwork.png"
-          alt=""
-          width="28"
-          height="28"
-          class="size-7 flex-none rounded-[7px] grayscale"
-        />
-        <div class="min-w-0">
+        <h2 :class="h2" class="[text-wrap:balance]">
+          What it’s like to work with me
+        </h2>
+        <ConsoleReviews />
+        <p class="m-0 text-[15px]">
           <a
-            :href="recommendation.href"
+            :href="LINKEDIN_URL"
             target="_blank"
             rel="noopener noreferrer"
             :class="link"
-            class="inline-flex min-h-11 items-center font-medium leading-snug md:text-[19px] md:tracking-[-0.01em]"
-          >{{ recommendation.label }}</a>
-          <p class="console-label m-0 mt-0.5">
-            {{ recommendation.context }}
-          </p>
-        </div>
+            class="inline-flex min-h-11 items-center"
+          >Recommendations on LinkedIn</a>
+        </p>
       </ConsoleRail>
 
       <!-- Tools -->

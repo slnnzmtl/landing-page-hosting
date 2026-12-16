@@ -4,7 +4,7 @@
  * Static on purpose: this copy was reviewed claim by claim, so it lives in the
  * repo rather than in Directus until the CMS schema catches up. Unconfirmed
  * facts (time zone, meeting window, Conciera ownership split, Subbly cohort,
- * Upwork specifics, recommendation permission) are deliberately absent.
+ * Upwork specifics) are deliberately absent. Reviews live in data/reviews.ts.
  */
 
 export const CONTACT_EMAIL = 'kazanskydaniel@gmail.com'
@@ -148,12 +148,6 @@ export const services = [
   { title: 'Get a prototype ready for users', deliverable: 'A review of one critical user journey, a ranked list of blockers and a plan for the first fix.' },
   { title: 'Connect an AI assistant to your tools', deliverable: 'A sandbox demo of one confirmed action, including what happens when it fails.' },
 ]
-
-export const recommendation = {
-  label: 'Read Ariel Hellwitz’s recommendation on LinkedIn',
-  href: LINKEDIN_URL,
-  context: 'Partner Certified Talent · Upwork',
-}
 
 export const stack = [
   { title: 'Product UI', body: 'TypeScript, Vue 3, Nuxt, React, Next.js' },
