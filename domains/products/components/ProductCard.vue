@@ -12,6 +12,8 @@ const props = defineProps<{
   product: Product
   detailsLabel: string
   downloadWarningTitle: string
+  /** The first card's screenshot is the largest thing on a phone screen: load it straight away. */
+  priority?: boolean
 }>()
 
 const preview = computed(() => productPreviewImage(props.product))
@@ -52,7 +54,8 @@ const button = 'min-h-12 w-full rounded-xl px-5 text-[15px] sm:w-auto md:min-h-1
         :alt="preview.alt"
         :width="preview.width"
         :height="preview.height"
-        loading="lazy"
+        :loading="priority ? 'eager' : 'lazy'"
+        :fetchpriority="priority ? 'high' : undefined"
         decoding="async"
         class="block h-[180px] w-full rounded-t-lg object-cover object-left-top shadow-[0_0_0_1px_#2c2f2f] sm:h-[260px] lg:h-auto lg:rounded-[10px] lg:object-contain"
       />

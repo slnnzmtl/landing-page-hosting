@@ -35,13 +35,14 @@ usePageSeo(
 
     <ul class="m-0 flex list-none flex-col gap-6 px-5 pb-16 md:gap-8 md:px-8 md:pb-24">
       <li
-        v-for="product in products"
+        v-for="(product, index) in products"
         :key="product.slug"
       >
         <ProductCard
           :product="product"
           :details-label="DETAILS_LABEL"
           :download-warning-title="pageCopy.product_detail.download_warning_title"
+          :priority="index === 0"
         />
       </li>
     </ul>
