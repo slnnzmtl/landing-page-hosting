@@ -12,6 +12,7 @@ export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}?subject=Project%20inquiry
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/daniel-kazansky/'
 export const GITHUB_URL = 'https://github.com/slnnzmtl'
 export const EXPERIENCE_PATH = '/experience'
+export const PRODUCTS_PATH = '/products'
 export const CONTACT_PATH = '/contact'
 
 export const consoleSeo = {
@@ -164,6 +165,8 @@ export const tools = {
     title: 'SoundCloud UI Toolkit',
     body: 'A Chrome extension that enlarges and restyles the SoundCloud layout.',
     availability: 'Free on the Chrome Web Store',
+    short: 'Enlarges and restyles the SoundCloud layout. Free on the Chrome Web Store.',
+    icon: `${SC}/soundcloud-ui-toolkit-icon-128.png`,
     before: {
       src: `${SC}/before-default-layout-960w.webp`,
       srcset: `${SC}/before-default-layout-600w.webp 600w, ${SC}/before-default-layout-960w.webp 960w`,
@@ -184,6 +187,8 @@ export const tools = {
   rekordbox: {
     title: 'Rekordbox Converter',
     body: 'Convert a playlist to WAV or AIFF without changing the originals. You can prepare a set for another player and keep your music library intact.',
+    short: 'Convert a playlist to WAV or AIFF without changing the originals.',
+    icon: `${RB}/simple-rekordbox-converter-logo-256w.webp`,
     image: {
       src: `${RB}/macos-app-conversion-preview-960w.webp`,
       srcset: `${RB}/macos-app-conversion-preview-600w.webp 600w, ${RB}/macos-app-conversion-preview-960w.webp 960w, ${RB}/macos-app-conversion-preview-1280w.webp 1280w`,
@@ -194,6 +199,7 @@ export const tools = {
   directus: {
     title: 'Directus Website Builder',
     body: 'Editors can publish multilingual pages without asking a developer to redeploy the site for each copy change.',
+    short: 'Multilingual pages without a redeploy. Repository on GitHub.',
     illustrationAlt:
       'Illustration of a content editor with English, German and Spanish tabs, a page title field and a published status, marked live without a redeploy',
     link: { label: 'Directus Website Builder repository on GitHub', href: 'https://github.com/slnnzmtl/directus-website-builder' },

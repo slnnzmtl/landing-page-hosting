@@ -9,6 +9,7 @@ import {
   CONTACT_MAILTO,
   CONTACT_PATH,
   LINKEDIN_URL,
+  PRODUCTS_PATH,
   conciera,
   consoleHero,
   consoleOgImage,
@@ -34,6 +35,21 @@ usePageSeo(
 )
 
 const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
+
+const soundcloudAfter = ref(true)
+const soundcloudViews = [{ label: 'Before', after: false }, { label: 'After', after: true }]
+const soundcloudShot = computed(() => soundcloudAfter.value ? tools.soundcloud.after : tools.soundcloud.before)
+const toolCard = 'flex w-[300px] flex-none snap-start flex-col gap-3 rounded-2xl border border-console-edge bg-console-panel px-3 pb-1.5 pt-3 lg:w-auto'
+const toolShot = 'block aspect-[16/10] w-full rounded-[10px] border border-console-edge object-cover'
+const toolTitle = 'm-0 mt-1 text-lg font-semibold tracking-[-0.02em]'
+const toolBody = 'm-0 flex-1 text-[15px] leading-normal text-console-soft'
+const toolLinks = 'm-0 flex flex-wrap gap-x-5 text-[15px]'
+
+const phoneTools = [
+  { title: tools.soundcloud.title, short: tools.soundcloud.short, icon: tools.soundcloud.icon, href: tools.soundcloud.links[0].href, external: false },
+  { title: tools.rekordbox.title, short: tools.rekordbox.short, icon: tools.rekordbox.icon, href: tools.rekordbox.link.href, external: false },
+  { title: tools.directus.title, short: tools.directus.short, icon: undefined, href: tools.directus.link.href, external: true },
+]
 </script>
 
 <template>
@@ -333,105 +349,195 @@ const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
         label="Tools"
         content-class="flex flex-col gap-[18px] px-5 pt-[18px] md:gap-9 md:px-8 md:py-14"
       >
-        <h2 :class="h2" class="hidden md:block">
+        <h2 :class="h2">
           Tools people can try
         </h2>
-        <article class="flex flex-col gap-2.5 md:gap-4">
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
-            <figure v-for="shot in [tools.soundcloud.before, tools.soundcloud.after]" :key="shot.src" class="m-0 flex flex-col gap-1.5 md:gap-2">
-              <img
-                :src="shot.src"
-                :srcset="shot.srcset"
-                sizes="(min-width: 768px) 460px, (min-width: 640px) 50vw, 100vw"
-                :alt="shot.alt"
-                width="1280"
-                height="800"
-                loading="lazy"
-                class="aspect-[16/10] w-full rounded-lg border border-console-edge object-cover md:rounded-[10px]"
-              />
-              <figcaption class="console-label">
-                {{ shot.caption }}
-              </figcaption>
-            </figure>
-          </div>
-          <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1.5">
-            <div>
-              <h3 class="m-0 text-[19px] font-semibold tracking-[-0.02em] md:text-[22px]">
-                {{ tools.soundcloud.title }}
-              </h3>
-              <p class="m-0 mt-0.5 hidden text-console-soft md:block">
-                {{ tools.soundcloud.body }}
-              </p>
-              <p class="console-label m-0 mt-1.5">
-                {{ tools.soundcloud.availability }}
-              </p>
+
+        <!-- Phone: one row per tool; screenshots live on each tool's page. -->
+        <div class="md:hidden">
+          <ul class="m-0 list-none border-b border-console-line p-0">
+            <li v-for="tool in phoneTools" :key="tool.title" class="border-t border-console-line">
+              <AppLink :href="tool.href" class="group flex min-h-[76px] items-center gap-3.5 py-3.5 text-console-text no-underline">
+                <img
+                  v-if="tool.icon"
+                  :src="tool.icon"
+                  alt=""
+                  width="48"
+                  height="48"
+                  loading="lazy"
+                  class="size-12 flex-none rounded-xl border border-console-rule object-cover"
+                />
+                <span v-else class="flex size-12 flex-none flex-col justify-center gap-1 rounded-xl border border-console-rule bg-console-panel px-[9px]" aria-hidden="true">
+                  <span class="font-geist-mono text-[9px] leading-none tracking-[0.04em] text-console-mint">EN DE</span>
+                  <span class="h-[3px] rounded-sm bg-console-strong" />
+                  <span class="h-[3px] w-[70%] rounded-sm bg-console-rule" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[17px] font-semibold tracking-[-0.01em]">{{ tool.title }}</span>
+                  <span class="block text-sm leading-[1.45] text-console-soft">{{ tool.short }}</span>
+                </span>
+                <svg
+                  v-if="tool.external"
+                  aria-hidden="true"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="flex-none text-console-muted group-hover:text-console-mint"
+                ><path d="M5 3h6v6M11 3 3.5 10.5" /></svg>
+                <svg
+                  v-else
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="flex-none text-console-muted group-hover:text-console-mint"
+                ><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+              </AppLink>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Tablet and desktop: one card per tool; cards scroll sideways until all three fit. -->
+        <div
+          role="region"
+          aria-label="Tools"
+          tabindex="0"
+          class="tool-cards -mx-8 hidden snap-x snap-mandatory scroll-px-8 gap-4 overflow-x-auto px-8 pb-1 md:flex lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0"
+        >
+          <article :class="toolCard">
+            <img
+              :src="soundcloudShot.src"
+              :srcset="soundcloudShot.srcset"
+              sizes="(min-width: 1024px) 310px, 300px"
+              :alt="soundcloudShot.alt"
+              width="1280"
+              height="800"
+              loading="lazy"
+              :class="toolShot"
+            />
+            <div class="flex items-center justify-between gap-2">
+              <div role="group" aria-label="Show SoundCloud layout" class="inline-flex rounded-full border border-console-rule bg-console-bg p-[3px]">
+                <button
+                  v-for="option in soundcloudViews"
+                  :key="option.label"
+                  type="button"
+                  :aria-pressed="soundcloudAfter === option.after"
+                  class="min-h-[38px] rounded-full px-4 text-sm font-medium transition-colors"
+                  :class="soundcloudAfter === option.after ? 'bg-console-text text-console-mint-ink' : 'text-console-soft hover:text-console-text'"
+                  @click="soundcloudAfter = option.after"
+                >
+                  {{ option.label }}
+                </button>
+              </div>
+              <span class="console-label">Free</span>
             </div>
-            <p class="m-0 flex flex-wrap gap-x-6 text-[15px]">
-              <AppLink
-                v-for="item in tools.soundcloud.links"
-                :key="item.href"
-                :href="item.href"
-                :class="link"
-                class="inline-flex min-h-11 items-center"
-              >
-                {{ item.label }}
+            <h3 :class="toolTitle">
+              {{ tools.soundcloud.title }}
+            </h3>
+            <p :class="toolBody">
+              {{ tools.soundcloud.body }} {{ tools.soundcloud.availability }}.
+            </p>
+            <p :class="toolLinks">
+              <AppLink :href="tools.soundcloud.links[0].href" :class="link" class="inline-flex min-h-11 items-center">
+                Details<span class="sr-only"> about {{ tools.soundcloud.title }}</span>
+              </AppLink>
+              <AppLink :href="tools.soundcloud.links[1].href" :class="link" class="inline-flex min-h-11 items-center gap-1.5">
+                {{ tools.soundcloud.links[1].label }}<svg
+                  aria-hidden="true"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="flex-none"
+                ><path d="M5 3h6v6M11 3 3.5 10.5" /></svg>
               </AppLink>
             </p>
-          </div>
-        </article>
-        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(360px,100%),1fr))] gap-x-8 gap-y-0 md:gap-y-9">
-          <article class="flex flex-col gap-3 border-t border-console-line py-3.5 md:border-0 md:py-0">
+          </article>
+
+          <article :class="toolCard">
             <img
               :src="tools.rekordbox.image.src"
               :srcset="tools.rekordbox.image.srcset"
-              sizes="(min-width: 768px) 460px, 100vw"
+              sizes="(min-width: 1024px) 310px, 300px"
               :alt="tools.rekordbox.image.alt"
               width="1920"
               height="1080"
               loading="lazy"
-              class="hidden aspect-video w-full rounded-[10px] border border-console-edge object-cover md:block"
+              :class="toolShot"
             />
-            <h3 class="m-0 text-[17px] font-semibold tracking-[-0.02em] md:mt-1 md:text-[22px]">
+            <h3 :class="toolTitle">
               {{ tools.rekordbox.title }}
             </h3>
-            <p :class="body" class="text-[15px] md:text-base">
+            <p :class="toolBody">
               {{ tools.rekordbox.body }}
             </p>
-            <p class="m-0 text-[15px]">
-              <AppLink :href="tools.rekordbox.link.href" :class="link">
-                {{ tools.rekordbox.link.label }}
+            <p :class="toolLinks">
+              <AppLink :href="tools.rekordbox.link.href" :class="link" class="inline-flex min-h-11 items-center">
+                Details and setup<span class="sr-only"> for {{ tools.rekordbox.title }}</span>
               </AppLink>
             </p>
           </article>
-          <article class="flex flex-col gap-3 border-y border-console-line py-3.5 md:border-0 md:py-0">
-            <div role="img" :aria-label="tools.directus.illustrationAlt" class="hidden aspect-video flex-col gap-2.5 rounded-[10px] border border-console-edge bg-console-panel p-[18px] text-[13px] md:flex">
+
+          <article :class="toolCard">
+            <div role="img" :aria-label="tools.directus.illustrationAlt" class="flex aspect-[16/10] flex-col gap-2 rounded-[10px] border border-console-edge bg-console-bg p-3 text-xs">
               <div class="flex items-center justify-between">
-                <span class="flex gap-1"><span class="rounded-md bg-console-chip px-2.5 py-1 font-semibold">EN</span><span class="px-2.5 py-1 text-console-muted">DE</span><span class="px-2.5 py-1 text-console-muted">ES</span></span>
-                <span class="console-label">pages / pricing</span>
+                <span class="flex gap-0.5"><span class="rounded-[5px] bg-console-chip px-2 py-[3px] font-semibold">EN</span><span class="px-2 py-[3px] text-console-muted">DE</span><span class="px-2 py-[3px] text-console-muted">ES</span></span>
+                <span class="console-label !text-[11px]">pages / pricing</span>
               </div>
-              <div class="rounded-lg border border-console-rule px-3 py-[9px]">
+              <div class="rounded-[7px] border border-console-rule px-2.5 py-1.5">
                 <span class="text-console-muted">Title</span> · Plans for every roastery
               </div>
-              <div class="rounded-lg border border-console-rule px-3 py-[9px] text-console-muted">
+              <div class="rounded-[7px] border border-console-rule px-2.5 py-1.5 text-console-muted">
                 Intro · fictional sample copy
               </div>
               <div class="mt-auto flex items-center justify-between gap-3">
                 <span class="text-console-mint">Live · no redeploy</span><span class="text-console-muted">Published</span>
               </div>
             </div>
-            <h3 class="m-0 text-[17px] font-semibold tracking-[-0.02em] md:mt-1 md:text-[22px]">
+            <h3 :class="toolTitle">
               {{ tools.directus.title }}
             </h3>
-            <p :class="body" class="text-[15px] md:text-base">
+            <p :class="toolBody">
               {{ tools.directus.body }}
             </p>
-            <p class="m-0 text-[15px]">
-              <AppLink :href="tools.directus.link.href" :class="link">
-                {{ tools.directus.link.label }}
+            <p :class="toolLinks">
+              <AppLink :href="tools.directus.link.href" :class="link" class="inline-flex min-h-11 items-center gap-1.5">
+                Repository on GitHub<span class="sr-only"> for {{ tools.directus.title }}</span><svg
+                  aria-hidden="true"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="flex-none"
+                ><path d="M5 3h6v6M11 3 3.5 10.5" /></svg>
               </AppLink>
             </p>
           </article>
         </div>
+
+        <p class="m-0 -mt-2 text-[15px] md:mt-0">
+          <NuxtLink :to="PRODUCTS_PATH" :class="link" class="inline-flex min-h-11 items-center">
+            All products
+          </NuxtLink>
+        </p>
       </ConsoleRail>
 
       <!-- Stack (desktop; phone shows it under Services) -->
@@ -484,6 +590,14 @@ const { h2, h2Small: h2Case, body, primaryBtn, ghostBtn, link } = consoleUi
 </template>
 
 <style scoped>
+.tool-cards {
+  scrollbar-width: none;
+}
+
+.tool-cards::-webkit-scrollbar {
+  display: none;
+}
+
 /* Fade the bottom of the portrait into the page, so the cut-off shoulders don't end on a hard edge. */
 .hero-portrait {
   -webkit-mask-image: linear-gradient(#000 72%, transparent 97%);
