@@ -3,7 +3,8 @@ import { nextTick, ref, watch } from 'vue'
 import { useHomepageUi } from '~/composables/useHomepageUi'
 import { isNavItemActive, parseAppLink, splitSiteNav } from '~/utils/app-link'
 import { scrollHomeToTop, scrollToAnchor } from '~/utils/silent-hash'
-import { CONTACT_PATH, caseDemos, consoleHero } from '~/data/console-homepage'
+import { caseDemos, consoleHero } from '~/data/console-homepage'
+import { experienceRolePath } from '~/data/experience'
 
 const router = useRouter()
 const { interactiveTransition, linkFocus, outboundAttrs } = useHomepageUi()
@@ -22,27 +23,28 @@ watch(routePath, () => {
 
 type NavItem = { label: string, to: string }
 
-// Directus still stores Contact as the old in-page anchor; the menu opens the contact page.
 const navItems = computed(() =>
   (portfolio.value?.homepage.navItems || []).map(item => ({
     label: item.label,
-    to: isContactAnchor(item.href) ? CONTACT_PATH : item.href,
+    to: item.href,
   })),
 )
 
-function isContactAnchor(href: string) {
-  return href === '#contact' || href === '/#contact'
-}
 const homeSections: NavItem[] = [
-  { label: 'Work', to: '/#work' },
+  { label: 'Selected work', to: '/#work' },
   { label: 'Services', to: '/#services' },
   { label: 'Reviews', to: '/#reviews' },
-  { label: 'Tools', to: '/#tools' },
 ]
 
 /** Sections of the open page, shown under its own menu entry. */
 const pageSections = computed<NavItem[]>(() => {
   if (routePath.value === '/') return homeSections
+  if (routePath.value === '/experience' || routePath.value === '/experience/') {
+    return (portfolio.value?.experience ?? []).map(role => ({
+      label: role.organization,
+      to: experienceRolePath(role.id),
+    }))
+  }
   const caseStudy = currentCase.value
   if (!caseStudy) return []
   const demo = caseDemos[caseStudy.slug]
@@ -291,22 +293,27 @@ function utilityClass(variant: Variant) {
               >
                 {{ item.label }}
               </NuxtLink>
-              <ul
-                v-if="pageSections.length && ariaCurrent(item) === 'page'"
-                class="mb-3 mt-1 ml-0.5 list-none border-l border-console-rule p-0"
-                aria-label="On this page"
-              >
-                <li v-for="section in pageSections" :key="section.to">
-                  <NuxtLink
-                    :to="section.to"
-                    :class="sectionClass(section, 'overlay')"
-                    :aria-current="isSectionActive(section) ? 'location' : undefined"
-                    @click="onNavClick(section, $event)"
-                  >
-                    {{ section.label }}
-                  </NuxtLink>
-                </li>
-              </ul>
+              <Transition name="sub-menu">
+                <div v-if="pageSections.length && ariaCurrent(item) === 'page'" class="sub-menu">
+                  <div class="sub-menu-inner">
+                    <ul
+                      class="mb-3 mt-1 ml-0.5 list-none border-l border-console-rule p-0"
+                      aria-label="On this page"
+                    >
+                      <li v-for="section in pageSections" :key="section.to">
+                        <NuxtLink
+                          :to="section.to"
+                          :class="sectionClass(section, 'overlay')"
+                          :aria-current="isSectionActive(section) ? 'location' : undefined"
+                          @click="onNavClick(section, $event)"
+                        >
+                          {{ section.label }}
+                        </NuxtLink>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </Transition>
             </li>
           </ul>
           <div class="mt-6 flex gap-x-6 border-t border-console-rule pt-4">
@@ -354,22 +361,27 @@ function utilityClass(variant: Variant) {
           >
             {{ item.label }}
           </NuxtLink>
-          <ul
-            v-if="pageSections.length && ariaCurrent(item) === 'page'"
-            class="mb-2 mt-0.5 ml-0.5 list-none border-l border-console-rule p-0"
-            aria-label="On this page"
-          >
-            <li v-for="section in pageSections" :key="section.to">
-              <NuxtLink
-                :to="section.to"
-                :class="sectionClass(section, 'rail')"
-                :aria-current="isSectionActive(section) ? 'location' : undefined"
-                @click="onNavClick(section, $event)"
-              >
-                {{ section.label }}
-              </NuxtLink>
-            </li>
-          </ul>
+          <Transition name="sub-menu">
+            <div v-if="pageSections.length && ariaCurrent(item) === 'page'" class="sub-menu">
+              <div class="sub-menu-inner">
+                <ul
+                  class="mb-2 mt-0.5 ml-0.5 list-none border-l border-console-rule p-0"
+                  aria-label="On this page"
+                >
+                  <li v-for="section in pageSections" :key="section.to">
+                    <NuxtLink
+                      :to="section.to"
+                      :class="sectionClass(section, 'rail')"
+                      :aria-current="isSectionActive(section) ? 'location' : undefined"
+                      @click="onNavClick(section, $event)"
+                    >
+                      {{ section.label }}
+                    </NuxtLink>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </Transition>
         </li>
       </ul>
       <div class="mt-auto flex flex-col pt-6">
@@ -399,6 +411,41 @@ function utilityClass(variant: Variant) {
 .nav-menu-enter-from,
 .nav-menu-leave-to {
   opacity: 0;
+}
+
+/* Page sections under the current menu item: slide open and shut. */
+.sub-menu {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.sub-menu-inner {
+  min-height: 0;
+}
+
+.sub-menu-enter-active,
+.sub-menu-leave-active {
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+.sub-menu-enter-active .sub-menu-inner,
+.sub-menu-leave-active .sub-menu-inner {
+  overflow: hidden;
+}
+
+.sub-menu-enter-from,
+.sub-menu-leave-to {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sub-menu-enter-active,
+  .sub-menu-leave-active {
+    transition: none;
+  }
 }
 
 /* Logo: an eager "yes, yes!" nod on hover or keyboard focus. */
