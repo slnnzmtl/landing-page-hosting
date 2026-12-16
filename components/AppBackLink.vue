@@ -14,7 +14,7 @@ const { interactiveTransition } = useHomepageUi()
 <template>
   <NuxtLink
     :to="location"
-    :class="['group inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground', interactiveTransition, 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2']"
+    :class="['group inline-flex items-center min-h-11 gap-1 text-sm font-medium text-muted-foreground no-underline hover:text-primary', interactiveTransition, 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2']"
   >
     <svg
       viewBox="0 0 20 20"

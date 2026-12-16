@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import CaseHero from '../components/CaseHero.vue'
 import CaseClaims from '../components/CaseClaims.vue'
-import HomeContact from '~/components/home/HomeContact.vue'
+import ConsolePage from '~/components/console/ConsolePage.vue'
 import MediaLightbox from '~/components/media/MediaLightbox.vue'
 import CaseSectionRenderer from '../components/sections/CaseSectionRenderer.vue'
+import CaseDemoSection from '../components/sections/CaseDemoSection.vue'
+import { caseDemos } from '~/data/console-homepage'
 import { caseDetailSeo } from '../utils/case-seo'
 import {
   openCaseLightboxKey,
   type OpenCaseLightbox,
 } from '../utils/lightbox'
 import type { CaseImage } from '../data/types'
-import { casePageContainer, caseSectionGap } from '../utils/case-ui'
 import { resolveSiteUrl } from '~/utils/seo'
 
 useHashScroll()
@@ -27,6 +28,8 @@ if (!caseStudy) {
     statusMessage: 'Case not found',
   })
 }
+
+const demo = caseDemos[slug]
 
 const home = portfolio.homepage
 const siteUrl = resolveSiteUrl(useRuntimeConfig().public.siteUrl as string)
@@ -55,43 +58,34 @@ provide(openCaseLightboxKey, openLightbox)
 </script>
 
 <template>
-  <article class="relative min-h-screen w-full min-w-0 text-foreground">
-    <div
-      class="relative z-10"
-      :class="casePageContainer"
+  <ConsolePage as="article" :contact="home.contact">
+    <CaseHero
+      :case-study="caseStudy"
+      :homepage="home"
+    />
+
+    <template
+      v-for="section in caseStudy.sections"
+      :key="section.id"
     >
-      <div class="flex min-w-0 flex-col gap-12 lg:gap-16">
-        <CaseHero
-          :case-study="caseStudy"
-          :homepage="home"
-        />
+      <CaseSectionRenderer :section="section" />
+      <CaseDemoSection
+        v-if="demo?.afterAnchor === section.anchor"
+        :demo="demo"
+      />
+    </template>
 
-        <div :class="caseSectionGap">
-          <CaseSectionRenderer
-            v-for="section in caseStudy.sections"
-            :key="section.id"
-            :section="section"
-          />
-        </div>
-
-        <CaseClaims
-          :heading="home.proofHeading"
-          :claims="caseStudy.claims"
-          :links="caseStudy.evidenceLinks"
-          :stack-tags="caseStudy.stackTags"
-        />
-
-        <HomeContact
-          :contact="home.contact"
-          as="footer"
-        />
-      </div>
-    </div>
+    <CaseClaims
+      :heading="home.proofHeading"
+      :claims="caseStudy.claims"
+      :links="caseStudy.evidenceLinks"
+      :stack-tags="caseStudy.stackTags"
+    />
 
     <MediaLightbox
       v-model:active-index="lightboxIndex"
       :images="lightboxImages"
       @close="closeLightbox"
     />
-  </article>
+  </ConsolePage>
 </template>

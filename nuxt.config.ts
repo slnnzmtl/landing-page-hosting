@@ -87,6 +87,7 @@ export default defineNuxtConfig({
         '/experience',
         ...getServiceRoutes(),
         '/products',
+        '/contact',
         '/sitemap.xml',
         '/robots.txt',
       ],

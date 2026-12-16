@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
     <div
       v-if="open && activeImage && activeIndex !== null"
       ref="dialogEl"
-      class="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4"
+      class="console fixed inset-0 z-[100] flex font-geist items-center justify-center bg-black/90 p-4"
       role="dialog"
       aria-modal="true"
       :aria-labelledby="`media-fullsize-title-${activeIndex}`"
@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
           <button
             ref="closeButton"
             type="button"
-            class="rounded-full border border-border px-3 py-1 text-sm text-foreground transition hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            class="min-h-11 rounded-xl border border-console-strong px-4 text-sm text-foreground transition hover:border-console-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             @click="emit('close')"
           >
             Close
@@ -146,14 +146,14 @@ onBeforeUnmount(() => {
           >
             <button
               type="button"
-              class="rounded-full border border-border px-3 py-1 text-sm text-foreground transition hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              class="min-h-11 rounded-xl border border-console-strong px-4 text-sm text-foreground transition hover:border-console-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               @click="step(-1)"
             >
               Previous
             </button>
             <button
               type="button"
-              class="rounded-full border border-border px-3 py-1 text-sm text-foreground transition hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              class="min-h-11 rounded-xl border border-console-strong px-4 text-sm text-foreground transition hover:border-console-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               @click="step(1)"
             >
               Next

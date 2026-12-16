@@ -43,7 +43,7 @@ defineProps<{
         <div class="relative z-10 min-w-0 space-y-1 pb-2 md:pb-0">
           <h3
             v-if="item.title || item.label"
-            class="text-sm font-semibold leading-snug text-foreground md:text-[0.9375rem]"
+            class="m-0 text-[17px] font-semibold leading-snug text-console-text"
           >
             {{ item.title || item.label }}
           </h3>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import AppPageHeader from '~/components/AppPageHeader.vue'
-import { useHomepageUi } from '~/composables/useHomepageUi'
+import ConsolePage from '~/components/console/ConsolePage.vue'
+import ConsoleRail from '~/components/console/ConsoleRail.vue'
+import { consoleUi } from '~/utils/console-ui'
 import MediaGallery from '~/components/media/MediaGallery.vue'
 import GithubReleases from '../components/GithubReleases.vue'
 import ProductLaunchActions from '../components/ProductLaunchActions.vue'
@@ -9,8 +11,6 @@ import ProductHowItWorks from '../components/ProductHowItWorks.vue'
 import ExtensionProductDetail from '../components/ExtensionProductDetail.vue'
 import { resolveSiteUrl } from '~/utils/seo'
 import { productDetailSeo } from '../utils/product-seo'
-
-const { interactiveTransition } = useHomepageUi()
 
 const route = useRoute()
 const slug = String(route.params.slug || '')
@@ -55,180 +55,186 @@ const benefitsHeading = computed(() => (
     v-if="project.detailTemplate === 'extension'"
     :project="project"
     :detail="detail"
+    :contact="home.contact"
   />
-  <article
+  <ConsolePage
     v-else
-    class="relative min-h-screen w-full min-w-0 text-foreground"
+    as="article"
+    :contact="home.contact"
   >
-    <div class="relative z-10 mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-16 px-6 py-12 pb-28 sm:px-6 sm:py-20 lg:px-12 xl:pb-20">
-      <AppPageHeader
-        :kicker="detail.kicker"
-        :title="project.name"
-        :back="{ to: detail.back_href, label: detail.back_label }"
-      >
-        <template #media>
-          <div
-            id="project-hero-media"
-            class="flex size-20 shrink-0 items-center justify-center rounded-2xl border border-border bg-[hsl(64,0%,1.43%)] p-2 ring-1 ring-[hsl(64,0%,98%)]/15 sm:size-24 sm:p-2.5 lg:size-auto lg:w-full lg:rounded-3xl lg:p-8"
-          >
-            <img
-              v-if="project.logo"
-              :src="project.logo.srcThumb || project.logo.src"
-              :alt="project.logo.alt"
-              :width="project.logo.width"
-              :height="project.logo.height"
-              decoding="async"
-              class="h-auto w-full max-w-[14rem]"
-            />
-            <p
-              v-else
-              class="text-center text-sm font-medium text-[hsl(64,0%,98%)]"
-            >
-              {{ project.name }}
-            </p>
-          </div>
-        </template>
-        <template #description>
-          <div
-            v-if="project.launch"
-            class="space-y-3"
-          >
-            <p class="text-lg text-foreground">
-              {{ project.launch.lead }}
-            </p>
-            <p class="text-base text-muted-foreground">
-              {{ project.launch.supportingLine }}
-            </p>
-          </div>
-          <div
-            v-else
-            class="space-y-4 text-lg text-muted-foreground"
-          >
-            <p
-              v-for="(paragraph, index) in descriptionParagraphs"
-              :key="index"
-            >
-              {{ paragraph }}
-            </p>
-          </div>
-        </template>
-        <ProductLaunchActions
-          v-if="project.launch && project.github"
-          :launch="project.launch"
-          :github-owner="project.github.owner"
-          :github-repo="project.github.repo"
-          :download-warning-title="detail.download_warning_title"
-        />
+    <AppPageHeader
+      :kicker="detail.kicker"
+      :title="project.name"
+      :back="{ to: detail.back_href, label: detail.back_label }"
+    >
+      <template #media>
         <div
-          v-else-if="project.links?.length"
-          class="flex flex-wrap gap-3"
+          id="project-hero-media"
+          class="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-console-edge bg-console-panel p-2 sm:size-24 sm:p-2.5 lg:size-auto lg:w-full lg:p-8"
         >
-          <AppLink
-            v-for="link in project.links"
-            :key="link.href"
-            :href="link.href"
-            :class="['rounded-full border border-border px-5 py-2.5 text-sm font-medium hover:border-primary hover:text-primary', interactiveTransition, 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2']"
+          <img
+            v-if="project.logo"
+            :src="project.logo.srcThumb || project.logo.src"
+            :alt="project.logo.alt"
+            :width="project.logo.width"
+            :height="project.logo.height"
+            decoding="async"
+            class="h-auto w-full max-w-[14rem]"
+          />
+          <p
+            v-else
+            class="text-center text-sm font-medium text-console-text"
           >
-            {{ link.label }}
-          </AppLink>
+            {{ project.name }}
+          </p>
         </div>
-      </AppPageHeader>
-
-      <ProductHowItWorks
-        v-if="project.guide"
-        :guide="project.guide"
-      />
-
-      <section
-        v-if="project.benefits?.length"
-        aria-labelledby="project-benefits-heading"
-        class="space-y-6"
-      >
-        <h2 id="project-benefits-heading" class="text-xl font-semibold sm:text-2xl">
-          {{ benefitsHeading }}
-        </h2>
-        <ul
-          v-if="project.stackTags?.length"
-          class="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground sm:space-y-2 sm:pl-6 sm:text-base"
+      </template>
+      <template #description>
+        <div
+          v-if="project.launch"
+          class="space-y-3"
         >
-          <li
-            v-for="benefit in project.benefits"
-            :key="benefit.title"
-          >
-            <span class="font-medium text-foreground">{{ benefit.title }}</span>
-            <template v-if="benefit.description">
-              <span class="hidden sm:inline"> — {{ benefit.description }}</span>
-            </template>
-          </li>
-        </ul>
-        <ul
+          <p class="m-0 text-console-text">
+            {{ project.launch.lead }}
+          </p>
+          <p class="m-0 text-base">
+            {{ project.launch.supportingLine }}
+          </p>
+        </div>
+        <div
           v-else
-          class="grid gap-5 sm:grid-cols-2"
+          class="space-y-4"
         >
-          <li
-            v-for="benefit in project.benefits"
-            :key="benefit.title"
-            class="rounded-2xl border border-border bg-card p-6 shadow-sm"
+          <p
+            v-for="(paragraph, index) in descriptionParagraphs"
+            :key="index"
           >
-            <h3 class="text-lg font-semibold text-primary">
-              {{ benefit.title }}
-            </h3>
-            <p class="mt-2 text-sm text-muted-foreground">
-              {{ benefit.description }}
-            </p>
-          </li>
-        </ul>
-      </section>
-
-      <section
-        v-if="project.gallery?.length"
-        id="project-gallery"
-        aria-labelledby="project-gallery-heading"
-        class="space-y-4"
-      >
-        <h2 id="project-gallery-heading" class="text-2xl font-semibold">
-          Product gallery
-        </h2>
-        <MediaGallery
-          :images="project.gallery"
-          columns="three"
-        />
-      </section>
-
-      <section
-        v-if="project.github"
-        id="project-releases"
-        aria-labelledby="project-releases-heading"
-        class="space-y-4"
-      >
-        <h2 id="project-releases-heading" class="text-2xl font-semibold">
-          Downloads
-        </h2>
-        <p class="text-sm text-muted-foreground">
-          Current macOS builds are published on GitHub Releases. This list loads in the browser and is not required to read the rest of the page.
-        </p>
-        <GithubReleases
-          :owner="project.github.owner"
-          :repo="project.github.repo"
-          :macos-download-warning="project.launch?.macosDownloadWarning"
-          :download-warning-title="detail.download_warning_title"
-        />
-      </section>
-
-      <ProductTrustPanel
+            {{ paragraph }}
+          </p>
+        </div>
+      </template>
+      <ProductLaunchActions
         v-if="project.launch && project.github"
-        :trust-facts="project.launch.trustFacts"
+        :launch="project.launch"
         :github-owner="project.github.owner"
         :github-repo="project.github.repo"
-        :heading="detail.trust_heading"
+        :download-warning-title="detail.download_warning_title"
       />
-
-      <p
-        v-if="project.launch?.trademark"
-        class="max-w-3xl text-xs leading-relaxed text-muted-foreground"
+      <div
+        v-else-if="project.links?.length"
+        class="flex flex-wrap gap-3"
       >
-        {{ project.launch.trademark }}
+        <AppLink
+          v-for="link in project.links"
+          :key="link.href"
+          :href="link.href"
+          :class="consoleUi.ghostBtn"
+        >
+          {{ link.label }}
+        </AppLink>
+      </div>
+    </AppPageHeader>
+
+    <ProductHowItWorks
+      v-if="project.guide"
+      :guide="project.guide"
+    />
+
+    <ConsoleRail
+      v-if="project.benefits?.length"
+      label="Features"
+      aria-labelledby="project-benefits-heading"
+      :content-class="`${consoleUi.pane} space-y-6`"
+    >
+      <h2 id="project-benefits-heading" :class="consoleUi.h2Small">
+        {{ benefitsHeading }}
+      </h2>
+      <ul
+        v-if="project.stackTags?.length"
+        class="m-0 grid list-none gap-x-10 gap-y-5 p-0 md:grid-cols-2"
+      >
+        <li
+          v-for="benefit in project.benefits"
+          :key="benefit.title"
+          class="border-l border-console-rule pl-4"
+        >
+          <h3 class="m-0 text-base font-medium leading-snug text-console-text">
+            {{ benefit.title }}
+          </h3>
+          <p v-if="benefit.description" :class="consoleUi.small" class="!mt-1">
+            {{ benefit.description }}
+          </p>
+        </li>
+      </ul>
+      <ul
+        v-else
+        class="grid gap-5 sm:grid-cols-2"
+      >
+        <li
+          v-for="benefit in project.benefits"
+          :key="benefit.title"
+          :class="consoleUi.card"
+        >
+          <h3 :class="consoleUi.h3">
+            {{ benefit.title }}
+          </h3>
+          <p class="m-0 mt-2 text-[15px] leading-relaxed text-console-soft">
+            {{ benefit.description }}
+          </p>
+        </li>
+      </ul>
+    </ConsoleRail>
+
+    <ConsoleRail
+      v-if="project.gallery?.length"
+      section-id="project-gallery"
+      label="Gallery"
+      aria-labelledby="project-gallery-heading"
+      :content-class="`${consoleUi.pane} space-y-6`"
+    >
+      <h2 id="project-gallery-heading" :class="consoleUi.h2Small">
+        Product gallery
+      </h2>
+      <MediaGallery
+        :images="project.gallery"
+        columns="three"
+      />
+    </ConsoleRail>
+
+    <ConsoleRail
+      v-if="project.github"
+      section-id="project-releases"
+      label="Releases"
+      aria-labelledby="project-releases-heading"
+      :content-class="`${consoleUi.pane} space-y-5`"
+    >
+      <h2 id="project-releases-heading" :class="consoleUi.h2Small">
+        Downloads
+      </h2>
+      <p :class="consoleUi.small" class="max-w-[65ch]">
+        Current macOS builds are published on GitHub Releases. This list loads in the browser and is not required to read the rest of the page.
       </p>
-    </div>
-  </article>
+      <GithubReleases
+        :owner="project.github.owner"
+        :repo="project.github.repo"
+        :macos-download-warning="project.launch?.macosDownloadWarning"
+        :download-warning-title="detail.download_warning_title"
+      />
+    </ConsoleRail>
+
+    <ProductTrustPanel
+      v-if="project.launch && project.github"
+      :trust-facts="project.launch.trustFacts"
+      :github-owner="project.github.owner"
+      :github-repo="project.github.repo"
+      :heading="detail.trust_heading"
+    />
+
+    <p
+      v-if="project.launch?.trademark"
+      class="m-0 px-5 py-6 text-[13px] leading-relaxed text-console-muted md:px-8"
+    >
+      {{ project.launch.trademark }}
+    </p>
+  </ConsolePage>
 </template>

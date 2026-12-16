@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { consoleUi } from '~/utils/console-ui'
 
 const destination = '/products/rekordbox-playlist-converter'
 
@@ -13,16 +14,16 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="flex min-h-screen items-center justify-center px-6 py-16 text-center text-foreground">
-    <p class="text-sm text-muted-foreground">
+  <div class="console relative z-10 flex min-h-[80vh] items-center justify-center px-5 py-16 text-center font-geist text-console-soft">
+    <p class="m-0">
       Redirecting to
       <AppLink
         :href="destination"
-        class="font-medium text-primary underline-offset-4 hover:underline"
+        :class="consoleUi.link"
       >
         Rekordbox Playlist Converter
       </AppLink>
       …
     </p>
-  </main>
+  </div>
 </template>

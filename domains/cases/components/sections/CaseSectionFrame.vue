@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { CaseSection } from '../../data/types'
-import { caseEyebrow, caseReadingWidth } from '../../utils/case-ui'
+import ConsoleRail from '~/components/console/ConsoleRail.vue'
+import { consoleUi } from '~/utils/console-ui'
+import { caseReadingWidth } from '../../utils/case-ui'
 
 withDefaults(defineProps<{
   section: Pick<CaseSection, 'anchor' | 'eyebrow' | 'heading'>
@@ -12,30 +14,19 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <section
-    :id="section.anchor"
-    class="scroll-mt-28 space-y-5 lg:space-y-6"
+  <ConsoleRail
+    :section-id="section.anchor"
+    :label="section.eyebrow || ''"
     :aria-labelledby="`${section.anchor}-heading`"
+    :rail-class="section.eyebrow ? undefined : 'hidden md:block'"
+    :content-class="`${consoleUi.pane} space-y-6 md:space-y-8`"
   >
-    <header
-      :class="[
-        'space-y-4',
-        headerWide ? 'w-full' : caseReadingWidth,
-      ]"
+    <h2
+      :id="`${section.anchor}-heading`"
+      :class="[consoleUi.h2, headerWide ? 'w-full' : caseReadingWidth]"
     >
-      <p
-        v-if="section.eyebrow"
-        :class="caseEyebrow"
-      >
-        {{ section.eyebrow }}
-      </p>
-      <h2
-        :id="`${section.anchor}-heading`"
-        class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
-      >
-        {{ section.heading }}
-      </h2>
-    </header>
+      {{ section.heading }}
+    </h2>
     <slot />
-  </section>
+  </ConsoleRail>
 </template>

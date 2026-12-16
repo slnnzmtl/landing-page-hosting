@@ -43,7 +43,7 @@ function close() {
         <figure class="space-y-2">
           <button
             type="button"
-            class="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-border bg-card text-left shadow-sm transition hover:ring-2 hover:ring-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            class="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-console-edge bg-card text-left transition hover:ring-2 hover:ring-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             :aria-label="`View full size: ${image.caption || image.alt}`"
             @click="open(index)"
           >
@@ -68,7 +68,7 @@ function close() {
               </span>
             </span>
           </button>
-          <figcaption class="text-xs leading-5 text-foreground/75">
+          <figcaption class="text-[15px] text-console-muted">
             {{ image.caption || image.alt }}
           </figcaption>
         </figure>

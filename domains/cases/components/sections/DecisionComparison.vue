@@ -50,17 +50,17 @@ const isTextLayout = computed(() => props.section.layout === 'text')
       <li
         v-for="(item, index) in flatItems"
         :key="item.title || item.label || index"
-        class="space-y-1 border-t border-border/70 pt-4"
+        class="space-y-1 border-t border-console-rule pt-4"
       >
         <p
           v-if="item.label"
-          class="text-xs font-semibold uppercase tracking-wide text-primary"
+          class="console-label m-0 !text-console-mint"
         >
           {{ item.label }}
         </p>
         <h3
           v-if="item.title"
-          class="text-lg font-semibold text-foreground"
+          class="m-0 text-[17px] font-semibold leading-snug text-console-text"
         >
           {{ item.title }}
         </h3>
@@ -82,10 +82,10 @@ const isTextLayout = computed(() => props.section.layout === 'text')
         :key="column.label"
         class="min-w-0 space-y-4"
       >
-        <h3 class="text-xs font-semibold uppercase tracking-wide text-primary">
+        <h3 class="console-label m-0 !text-console-mint">
           {{ column.label }}
         </h3>
-        <ul class="space-y-3 border-t border-border/70 pt-4">
+        <ul class="space-y-3 border-t border-console-rule pt-4">
           <li
             v-for="(item, index) in column.items"
             :key="item.title || item.summary || index"
@@ -104,18 +104,18 @@ const isTextLayout = computed(() => props.section.layout === 'text')
       <div
         v-for="(item, index) in flatItems"
         :key="item.title || item.label || index"
-        class="space-y-2 border-t border-border/70 pt-4"
+        class="space-y-2 border-t border-console-rule pt-4"
         :class="index === flatItems.length - 1 && flatItems.length % 2 === 1 ? 'sm:col-span-2' : ''"
       >
         <p
           v-if="item.label"
-          class="text-xs font-semibold uppercase tracking-wide text-primary"
+          class="console-label m-0 !text-console-mint"
         >
           {{ item.label }}
         </p>
         <h3
           v-if="item.title"
-          class="text-lg font-semibold text-foreground"
+          class="m-0 text-[17px] font-semibold leading-snug text-console-text"
         >
           {{ item.title }}
         </h3>

@@ -6,6 +6,8 @@ import {
   outcomeQualifierLabel,
   workModeLabel,
 } from '~/data/experience'
+import ConsoleRail from '~/components/console/ConsoleRail.vue'
+import { consoleUi } from '~/utils/console-ui'
 import { useHomepageUi } from '~/composables/useHomepageUi'
 
 const props = defineProps<{
@@ -31,97 +33,108 @@ const metaLine = computed(() => {
 </script>
 
 <template>
-  <article class="relative pl-10 sm:pl-12">
-    <span
-      class="absolute left-0 top-1.5 z-10 flex h-[19px] w-[19px] items-center justify-center bg-background"
-      aria-hidden="true"
-    >
+  <ConsoleRail
+    as="article"
+    label="Dates"
+    :content-class="`${consoleUi.pane} flex flex-col gap-6`"
+  >
+    <template #rail>
+      <p :class="consoleUi.label">
+        <time :datetime="startDateTime">{{ formatExperienceMonth(role.start) }}</time>
+        –
+        <time
+          v-if="role.end && endDateTime"
+          :datetime="endDateTime"
+          class="md:block"
+        >{{ formatExperienceMonth(role.end) }}</time>
+        <span v-else class="text-console-mint md:block">Present</span>
+      </p>
+    </template>
+
+    <header class="flex items-start gap-4">
       <img
         v-if="role.icon"
         :src="role.icon"
         alt=""
         width="40"
         height="40"
-        class="h-4 w-4 rounded-sm border border-border bg-white object-cover"
+        class="mt-0.5 size-9 flex-none rounded-lg bg-white object-cover"
         loading="lazy"
       />
-      <span
-        v-else
-        class="h-2.5 w-2.5 rounded-full border-2 border-primary bg-background"
-      />
-    </span>
-
-    <header class="space-y-1">
-      <h2 class="text-lg font-semibold leading-snug text-foreground sm:text-xl">
-        {{ role.title }}
-      </h2>
-      <p class="text-sm font-medium text-foreground">
-        {{ role.organization }}
-      </p>
-      <p class="text-sm text-muted-foreground">
-        <time :datetime="startDateTime">{{ formatExperienceMonth(role.start) }}</time>
-        <span aria-hidden="true"> – </span>
-        <time
-          v-if="role.end && endDateTime"
-          :datetime="endDateTime"
-        >{{ formatExperienceMonth(role.end) }}</time>
-        <span v-else>Present</span>
-      </p>
-      <p class="text-sm text-muted-foreground">
-        {{ metaLine }}
-      </p>
+      <div class="min-w-0">
+        <h2 :class="consoleUi.h2Small">
+          {{ role.title }}
+        </h2>
+        <p class="m-0 mt-1.5 text-[17px] font-medium">
+          {{ role.organization }}
+        </p>
+        <p class="console-label m-0 mt-1.5">
+          {{ metaLine }}
+        </p>
+      </div>
     </header>
 
-    <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
+    <p :class="consoleUi.body" class="max-w-[65ch]">
       {{ role.scope }}
     </p>
 
-    <div class="mt-4">
-      <h3 class="text-sm font-semibold text-foreground">
-        Contributions
-      </h3>
-      <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
-        <li
-          v-for="(item, index) in role.contributions"
-          :key="`${role.id}-c-${index}`"
-        >
-          {{ item }}
-        </li>
-      </ul>
-    </div>
-
     <div
-      v-if="role.outcomes.length"
-      class="mt-4"
+      v-if="role.contributions.length || role.outcomes.length"
+      class="grid gap-x-12 gap-y-6 lg:grid-cols-2"
     >
-      <h3 class="text-sm font-semibold text-foreground">
-        Outcomes
-      </h3>
-      <ul class="mt-2 space-y-2">
-        <li
-          v-for="(outcome, index) in role.outcomes"
-          :key="`${role.id}-o-${index}`"
-          class="text-sm leading-relaxed text-muted-foreground"
-        >
-          <span class="font-medium text-foreground">
-            {{ outcomeQualifierLabel(outcome.qualifier) }}:
-          </span>
-          {{ outcome.text }}
-        </li>
-      </ul>
+      <div v-if="role.contributions.length">
+        <h3 :class="consoleUi.label">
+          Contributions
+        </h3>
+        <ul class="m-0 mt-3 list-none space-y-2.5 p-0">
+          <li
+            v-for="(item, index) in role.contributions"
+            :key="`${role.id}-c-${index}`"
+            class="border-l border-console-rule pl-4"
+            :class="consoleUi.small"
+          >
+            {{ item }}
+          </li>
+        </ul>
+      </div>
+
+      <div v-if="role.outcomes.length">
+        <h3 :class="consoleUi.label">
+          Outcomes
+        </h3>
+        <ul class="m-0 mt-3 list-none space-y-2.5 p-0">
+          <li
+            v-for="(outcome, index) in role.outcomes"
+            :key="`${role.id}-o-${index}`"
+            class="border-l border-console-mint/50 pl-4"
+            :class="consoleUi.small"
+          >
+            <span class="font-medium text-console-text">
+              {{ outcomeQualifierLabel(outcome.qualifier) }}:
+            </span>
+            {{ outcome.text }}
+          </li>
+        </ul>
+      </div>
     </div>
 
-    <p
+    <ul
       v-if="role.technologies.length"
-      class="mt-4 text-xs text-muted-foreground"
+      class="m-0 flex list-none flex-wrap gap-2 p-0"
+      aria-label="Technologies"
     >
-      <span class="font-medium text-foreground">Technologies:</span>
-      {{ role.technologies.join(' · ') }}
-    </p>
+      <li
+        v-for="technology in role.technologies"
+        :key="technology"
+        :class="consoleUi.tag"
+      >
+        {{ technology }}
+      </li>
+    </ul>
 
     <ul
       v-if="role.links?.length"
-      class="mt-4 flex flex-col gap-2"
+      class="m-0 flex list-none flex-wrap gap-x-6 gap-y-1 p-0"
     >
       <li
         v-for="link in role.links"
@@ -130,28 +143,11 @@ const metaLine = computed(() => {
         <a
           :href="link.href"
           v-bind="outboundAttrs(link.href)"
-          :class="[
-            'inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline',
-            linkFocus,
-          ]"
+          :class="[consoleUi.link, linkFocus, 'inline-flex min-h-11 items-center text-[15px]']"
         >
           {{ link.label }}
-          <svg
-            viewBox="0 0 20 20"
-            fill="none"
-            class="h-3.5 w-3.5 shrink-0"
-            aria-hidden="true"
-          >
-            <path
-              d="M8 4H4.5A1.5 1.5 0 003 5.5v10A1.5 1.5 0 004.5 17h10a1.5 1.5 0 001.5-1.5V12M12 3h5v5M17 3l-8 8"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
         </a>
       </li>
     </ul>
-  </article>
+  </ConsoleRail>
 </template>

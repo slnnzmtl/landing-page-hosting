@@ -1,45 +1,28 @@
 /** Shared layout/typography class tokens for case study pages. */
-
-export const casePageContainer
-  = 'mx-auto flex w-full min-w-0 max-w-6xl flex-col px-5 py-10 pb-24 sm:px-8 sm:py-14 lg:px-12 xl:pb-28'
+import { consoleUi } from '~/utils/console-ui'
 
 /** Readable prose column (~65–72ch). */
 export const caseReadingWidth = 'max-w-[70ch]'
 
-/** Full page-container rail for diagrams, timelines, galleries. */
-export const caseMediaWidth = 'w-full'
-
-export const caseSectionGap = 'flex min-w-0 flex-col gap-12 lg:gap-16'
-
 /** Narrative / body copy. */
-export const caseBodyText = 'text-base leading-7 text-pretty text-foreground/90 break-words'
+export const caseBodyText = 'm-0 text-pretty break-words text-console-soft'
 
-export const caseLeadText = 'max-w-[62ch] space-y-4 text-lg leading-7 text-foreground/90 sm:text-xl sm:leading-8'
+export const caseLeadText = 'max-w-[38em] space-y-4 text-console-soft md:text-lg'
 
 /** Card, legend, timeline, and evidence supporting copy. */
-export const caseCardText = 'text-sm leading-6 text-foreground/85'
+export const caseCardText = consoleUi.small
 
 /** Image captions only. */
-export const caseCaptionText = 'text-sm leading-6 text-foreground/80'
+export const caseCaptionText = 'text-[15px] leading-6 text-console-muted'
 
-export const caseEyebrow
-  = 'text-xs font-semibold uppercase tracking-wide text-primary'
+export const caseEyebrow = consoleUi.label
 
-export const caseCard
-  = 'rounded-2xl border border-border/80 bg-card/80 p-5'
+export const caseCard = consoleUi.card
 
-export const caseCardCompact
-  = 'rounded-2xl border border-border/80 bg-card/80 p-4'
+export const caseCardCompact = consoleUi.card
 
-export const caseReadingVeil = 'relative rounded-2xl bg-black/55'
+export const casePrimaryCta = consoleUi.primaryBtn
 
-export const casePrimaryCta
-  = 'inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+export const caseSecondaryCta = consoleUi.ghostBtn
 
-export const caseSecondaryCta
-  = 'inline-flex items-center justify-center rounded-full border border-border px-6 py-3 text-sm font-medium text-foreground transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-
-export const caseStackTag
-  = 'inline-flex rounded-full border border-border/70 bg-card/60 px-2.5 py-0.5 text-xs font-medium text-foreground/80'
-
-export const caseSectionSeparator = 'border-t border-border/50 pt-8 lg:pt-10'
+export const caseStackTag = consoleUi.tag

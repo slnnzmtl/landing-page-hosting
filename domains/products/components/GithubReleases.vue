@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useGithubReleases } from '../composables/useGithubReleases'
 import { useDownloadWarningDialog } from '../composables/useDownloadWarningDialog'
+import { consoleUi } from '~/utils/console-ui'
 import type { GithubRelease } from '../utils/github-releases'
 import MacosDownloadWarningDialog from './MacosDownloadWarningDialog.vue'
 
@@ -46,7 +47,7 @@ function releaseHeading(release: GithubRelease) {
 
     <div
       v-else-if="result.status === 'error'"
-      class="rounded-2xl border border-border bg-muted/40 p-5 text-sm"
+      class="rounded-xl border border-console-edge bg-console-panel p-5 text-sm"
       role="status"
     >
       <p>{{ result.errorMessage }}</p>
@@ -54,7 +55,7 @@ function releaseHeading(release: GithubRelease) {
         :href="result.viewAllUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="mt-3 inline-flex font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        class="mt-3 inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         View all releases on GitHub
       </a>
@@ -63,14 +64,14 @@ function releaseHeading(release: GithubRelease) {
     <template v-else-if="result.latest">
       <p
         v-if="result.status === 'stale'"
-        class="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
+        class="rounded-xl border border-console-edge bg-console-panel px-4 py-3 text-sm text-muted-foreground"
         role="status"
       >
         {{ result.errorMessage }}
       </p>
 
-      <article class="rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <p class="text-sm font-medium uppercase tracking-wide text-primary">
+      <article class="rounded-xl border border-console-edge bg-card p-6">
+        <p :class="consoleUi.labelMint">
           Latest release
         </p>
         <div class="mt-2 flex flex-wrap items-center gap-2">
@@ -79,7 +80,7 @@ function releaseHeading(release: GithubRelease) {
           </h3>
           <span
             v-if="result.latest.prerelease"
-            class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-700"
+            class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-300"
           >
             Pre-release
           </span>
@@ -89,7 +90,7 @@ function releaseHeading(release: GithubRelease) {
         </p>
         <p
           v-if="result.latest.notes"
-          class="mt-4 whitespace-pre-wrap text-sm text-muted-foreground"
+          class="mt-4 whitespace-pre-wrap text-[15px] text-console-soft"
         >
           {{ result.latest.notes }}
         </p>
@@ -100,7 +101,7 @@ function releaseHeading(release: GithubRelease) {
             :href="asset.browserDownloadUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            :class="consoleUi.primaryBtn"
             @click="interceptClick($event, asset.browserDownloadUrl, Boolean(macosDownloadWarning))"
           >
             Download
@@ -110,7 +111,7 @@ function releaseHeading(release: GithubRelease) {
           :href="result.latest.htmlUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="mt-4 inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          class="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           Open this release on GitHub
         </a>
@@ -124,7 +125,7 @@ function releaseHeading(release: GithubRelease) {
           <li
             v-for="release in result.recent"
             :key="release.id"
-            class="rounded-2xl border border-border p-4"
+            class="rounded-xl border border-console-edge p-4"
           >
             <div class="flex flex-wrap items-center gap-2">
               <p class="font-medium">
@@ -132,7 +133,7 @@ function releaseHeading(release: GithubRelease) {
               </p>
               <span
                 v-if="release.prerelease"
-                class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-700"
+                class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-300"
               >
                 Pre-release
               </span>
@@ -144,7 +145,7 @@ function releaseHeading(release: GithubRelease) {
               :href="release.htmlUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="mt-2 inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              class="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               Release notes and downloads
             </a>
@@ -156,7 +157,7 @@ function releaseHeading(release: GithubRelease) {
         :href="result.viewAllUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        class="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         View all releases on GitHub
       </a>

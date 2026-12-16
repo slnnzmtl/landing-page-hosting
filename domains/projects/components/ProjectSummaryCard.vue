@@ -2,8 +2,8 @@
 import type { ProjectSummary } from '../data/types'
 import { projectSummaryCategory } from '../data/types'
 import { trackConversion } from '~/utils/track-conversion'
-import AppCard from '~/components/AppCard.vue'
-import Button from '~/components/ui/button.vue'
+import ConsoleRail from '~/components/console/ConsoleRail.vue'
+import { consoleUi } from '~/utils/console-ui'
 
 defineProps<{
   project: ProjectSummary
@@ -15,48 +15,37 @@ function onProjectClick(project: ProjectSummary) {
 </script>
 
 <template>
-  <AppCard
-    :href="project.href"
-    :aria-label="`${project.name}: ${project.hrefLabel}`"
-    @click="onProjectClick(project)"
+  <ConsoleRail
+    as="article"
+    :label="projectSummaryCategory(project)"
+    :content-class="`${consoleUi.pane} flex flex-col items-start gap-5`"
   >
-    <div class="flex h-full flex-col p-5 sm:p-6">
-      <p class="text-xs font-semibold uppercase tracking-wide text-primary">
-        {{ projectSummaryCategory(project) }}
-      </p>
-      <h3 class="mt-2 text-3xl font-semibold leading-snug text-foreground">
-        {{ project.name }}
-      </h3>
-      <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-        {{ project.shortDescription }}
-      </p>
-      <div
-        v-if="project.stackTags.length"
-        class="mt-4 flex-wrap gap-1.5 hidden lg:flex"
+    <h2 :class="consoleUi.h2">
+      {{ project.name }}
+    </h2>
+    <p :class="consoleUi.body" class="max-w-[60ch]">
+      {{ project.shortDescription }}
+    </p>
+    <ul
+      v-if="project.stackTags.length"
+      class="m-0 flex list-none flex-wrap gap-2 p-0"
+      aria-label="Technologies"
+    >
+      <li
+        v-for="tag in project.stackTags"
+        :key="tag"
+        :class="consoleUi.tag"
       >
-        <span
-          v-for="tag in project.stackTags.slice(0, 3)"
-          :key="tag"
-          class="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground"
-        >
-          {{ tag }}
-        </span>
-        <span
-          v-if="project.stackTags.length > 3"
-          class="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground"
-        >
-          +{{ project.stackTags.length - 3 }}
-        </span>
-      </div>
-      <div class="mt-auto pt-5">
-        <Button
-          as="span"
-          variant="arrow"
-          aria-hidden="true"
-        >
-          {{ project.hrefLabel }}
-        </Button>
-      </div>
-    </div>
-  </AppCard>
+        {{ tag }}
+      </li>
+    </ul>
+    <AppLink
+      :href="project.href"
+      :aria-label="`${project.hrefLabel}: ${project.name}`"
+      :class="project.hasCaseStudy ? consoleUi.primaryBtn : consoleUi.ghostBtn"
+      @click="onProjectClick(project)"
+    >
+      {{ project.hrefLabel }}
+    </AppLink>
+  </ConsoleRail>
 </template>

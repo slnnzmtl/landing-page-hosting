@@ -2,6 +2,7 @@
 import AppBackLink from '~/components/AppBackLink.vue'
 import type { CaseStudy } from '../data/types'
 import type { HomepageContent } from '~/data/homepage'
+import { consoleUi } from '~/utils/console-ui'
 import CaseParagraphs from './CaseParagraphs.vue'
 import CaseMedia from './CaseMedia.vue'
 import CaseFacts from './CaseFacts.vue'
@@ -46,21 +47,21 @@ function scrollToContact(event: MouseEvent) {
 </script>
 
 <template>
-  <header class="w-full space-y-7 lg:space-y-8">
+  <header class="box-border w-full space-y-6 px-5 pb-11 pt-7 md:px-8 md:pb-16 md:pt-12">
     <AppBackLink to="/#featured-projects">
       {{ backLabel }}
     </AppBackLink>
 
-    <div class="grid min-w-0 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.8fr)] lg:items-center lg:gap-14">
+    <div class="grid min-w-0 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.8fr)] lg:items-center lg:gap-12">
       <div class="min-w-0 space-y-5">
-        <div class="space-y-3">
+        <div class="space-y-4">
           <p
             v-if="caseStudy.engagementLabel"
-            class="text-sm leading-6 text-foreground/85"
+            :class="consoleUi.labelMint"
           >
             {{ caseStudy.engagementLabel }}
           </p>
-          <h1 class="max-w-[14ch] text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.5rem]">
+          <h1 :class="consoleUi.h1">
             {{ caseStudy.name }}
           </h1>
         </div>
