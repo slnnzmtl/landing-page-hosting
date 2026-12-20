@@ -90,7 +90,7 @@ function releaseHeading(release: GithubRelease) {
         </p>
         <p
           v-if="result.latest.notes"
-          class="mt-4 whitespace-pre-wrap text-[15px] text-console-soft"
+          class="mt-4 whitespace-pre-wrap text-[15px] text-console-soft [overflow-wrap:anywhere]"
         >
           {{ result.latest.notes }}
         </p>
