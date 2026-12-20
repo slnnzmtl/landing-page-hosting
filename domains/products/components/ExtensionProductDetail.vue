@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import AppPageHeader from '~/components/AppPageHeader.vue'
 import ConsolePage from '~/components/console/ConsolePage.vue'
 import ConsoleRail from '~/components/console/ConsoleRail.vue'
@@ -10,7 +11,7 @@ import ExtensionMediaShowcase from './ExtensionMediaShowcase.vue'
 import type { HomepageContent } from '~/data/homepage'
 import type { ExtensionProduct } from '../data/types'
 
-defineProps<{
+const props = defineProps<{
   project: ExtensionProduct
   contact: HomepageContent['contact']
   detail: {
@@ -19,6 +20,15 @@ defineProps<{
     benefits_heading_default: string
   }
 }>()
+
+const before = computed(() => props.project.media.find(item => item.presentation === 'comparison_before'))
+const after = computed(() => props.project.media.find(item => item.presentation === 'comparison_after'))
+const hero = computed(() => props.project.media.filter(item => item.presentation === 'hero').slice(0, 1))
+const overview = computed(() => (props.project.description || '')
+  .split(/\n{2,}/)
+  .map(paragraph => paragraph.trim())
+  .filter(Boolean))
+const gallery = computed(() => props.project.media.filter(item => item.presentation === 'gallery'))
 
 function money(project: ExtensionProduct): string {
   if (project.price.amount === 0) return 'Free'
@@ -83,14 +93,35 @@ function money(project: ExtensionProduct): string {
       />
     </AppPageHeader>
 
-    <ExtensionMediaShowcase
-      v-if="project.media.find(item => item.presentation === 'comparison_before') && project.media.find(item => item.presentation === 'comparison_after')"
-      :before="project.media.find(item => item.presentation === 'comparison_before')!"
-      :after="project.media.find(item => item.presentation === 'comparison_after')!"
-      :heading="project.mediaHeading"
-      :intro="project.mediaIntro"
-      priority
-    />
+    <div
+      v-if="hero.length"
+      class="px-5 pb-6 md:px-8 md:pb-8"
+    >
+      <MediaGallery
+        :images="hero"
+        columns="one"
+        priority
+      />
+    </div>
+
+    <ConsoleRail
+      v-if="overview.length"
+      aria-labelledby="extension-overview-heading"
+      :content-class="`${consoleUi.pane} space-y-4`"
+      label="Overview"
+    >
+      <h2 id="extension-overview-heading" :class="consoleUi.h2Small">
+        What is {{ project.name }}?
+      </h2>
+      <p
+        v-for="paragraph in overview"
+        :key="paragraph"
+        class="max-w-[38em]"
+        :class="consoleUi.body"
+      >
+        {{ paragraph }}
+      </p>
+    </ConsoleRail>
 
     <ConsoleRail
       v-if="project.benefits?.length"
@@ -117,13 +148,8 @@ function money(project: ExtensionProduct): string {
       </ul>
     </ConsoleRail>
 
-    <ProductHowItWorks
-      v-if="project.guide"
-      :guide="project.guide"
-    />
-
     <ConsoleRail
-      v-if="project.media.filter(item => item.presentation === 'gallery').length"
+      v-if="gallery.length"
       section-id="extension-gallery"
       aria-labelledby="extension-gallery-heading"
       :content-class="`${consoleUi.pane} space-y-6`"
@@ -133,10 +159,25 @@ function money(project: ExtensionProduct): string {
         Screenshots
       </h2>
       <MediaGallery
-        :images="project.media.filter(item => item.presentation === 'gallery')"
+        :images="gallery"
         columns="two"
+        fill-odd-row
       />
     </ConsoleRail>
+
+    <ExtensionMediaShowcase
+      v-if="before && after"
+      :before="before"
+      :after="after"
+      :heading="project.mediaHeading"
+      :intro="project.mediaIntro"
+      :priority="!hero.length"
+    />
+
+    <ProductHowItWorks
+      v-if="project.guide"
+      :guide="project.guide"
+    />
 
     <ConsoleRail
       aria-labelledby="extension-info-heading"
@@ -171,6 +212,25 @@ function money(project: ExtensionProduct): string {
           </dd>
         </div>
       </dl>
+      <ul
+        v-if="project.links?.length"
+        class="m-0 flex list-none flex-wrap gap-x-6 gap-y-1 p-0 text-[15px]"
+      >
+        <li
+          v-for="link in project.links"
+          :key="link.href"
+        >
+          <a
+            :href="link.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-11 items-center"
+            :class="consoleUi.link"
+          >
+            {{ link.label }}
+          </a>
+        </li>
+      </ul>
     </ConsoleRail>
 
     <ConsoleRail
@@ -183,7 +243,9 @@ function money(project: ExtensionProduct): string {
         Install {{ project.name }}
       </h2>
       <p :class="consoleUi.body">
-        Try the free extension and customize SoundCloud to fit your workflow.
+        {{ money(project) }} on the Chrome Web Store.<template v-if="project.softwareRequirements">
+          Works in {{ project.softwareRequirements }}.
+        </template>
       </p>
       <StaticProductActions :launch="project.launch" />
     </ConsoleRail>

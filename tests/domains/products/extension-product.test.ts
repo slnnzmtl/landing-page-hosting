@@ -150,6 +150,22 @@ describe('extension product mapping', () => {
     })
   })
 
+  it('adds a full-width WebP for a 1280px hero only', () => {
+    const product = mapPortfolio({
+      ...extensionPortfolio,
+      products: [{
+        ...extensionProduct,
+        media: extensionProduct.media?.map(item => (
+          item.presentation === 'gallery' ? { ...item, presentation: 'hero' as const } : item
+        )),
+      }],
+    }, BASE).products[0]!
+    if (product.detailTemplate !== 'extension') throw new Error('expected extension')
+    const srcset = (presentation: string) => product.media.find(item => item.presentation === presentation)?.srcset
+    expect(srcset('hero')).toContain('/projects/soundcloud-ui-toolkit/gallery-1280w.webp 1280w')
+    expect(srcset('comparison_after')).not.toContain('1280w')
+  })
+
   it('fails closed when comparison media has no accessible alt text', () => {
     expect(() => mapPortfolio({
       ...extensionPortfolio,
@@ -171,6 +187,7 @@ describe('extension product mapping', () => {
     const software = (page.jsonLd['@graph'] as Array<Record<string, unknown>>)
       .find(node => node['@type'] === 'SoftwareApplication')!
     expect(software.applicationCategory).toBe('BrowserApplication')
+    expect(software.author).toEqual({ '@type': 'Person', 'name': 'Ada Example', 'url': 'https://example.test/' })
     expect(software.softwareRequirements).toMatch(/Chrome 121/)
     expect(software.offers).toEqual(expect.objectContaining({
       '@type': 'Offer',

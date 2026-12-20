@@ -716,6 +716,8 @@ function productMediaFile(
   return file
 }
 
+const HERO_WEBP_WIDTH = 1280
+
 function mapProductMedia(
   product: CmsProduct,
   catalog: FileCatalog,
@@ -741,7 +743,11 @@ function mapProductMedia(
       item.alt,
       item.caption,
     )
-    return { ...image, presentation: item.presentation }
+    // A hero spans the full page width, so it also gets a WebP at the original 1280px.
+    const srcset = item.presentation === 'hero' && image.width === HERO_WEBP_WIDTH && image.srcset
+      ? `${image.srcset}, ${publicPathForImageVariant(image.src, HERO_WEBP_WIDTH)} ${HERO_WEBP_WIDTH}w`
+      : image.srcset
+    return { ...image, srcset, presentation: item.presentation }
   })
 }
 

@@ -131,6 +131,11 @@ export function productDetailSeo(
       'operatingSystem': software.operatingSystem,
       'license': software.license,
       'isAccessibleForFree': true,
+      'author': {
+        '@type': 'Person',
+        'name': personName,
+        'url': absoluteUrl(siteUrl, '/'),
+      },
       ...(software.installUrl ? { installUrl: software.installUrl } : {}),
       ...(software.softwareRequirements
         ? { softwareRequirements: software.softwareRequirements }

@@ -15,6 +15,9 @@ const walkthroughImages = computed(() => (
     .filter((image): image is ProductImage => Boolean(image))
 ))
 
+/** Steps without screenshots are short, so they fit a compact two-column grid. */
+const compact = computed(() => walkthroughImages.value.length === 0)
+
 const activeIndex = ref<number | null>(null)
 
 function imageIndex(image: ProductImage) {
@@ -50,11 +53,14 @@ function close() {
     >
       {{ guide.warning }}
     </p>
-    <ol class="m-0 list-none space-y-10 p-0">
+    <ol
+      class="m-0 list-none p-0"
+      :class="compact ? 'grid gap-x-10 gap-y-7 sm:grid-cols-2' : 'space-y-10'"
+    >
       <li
         v-for="(step, index) in guide.steps"
         :key="step.title"
-        class="space-y-4"
+        :class="compact ? 'border-t border-console-line pt-5' : 'space-y-4'"
       >
         <div class="w-full max-w-3xl">
           <p class="console-label m-0 !text-console-mint">
