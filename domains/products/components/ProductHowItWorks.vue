@@ -7,6 +7,8 @@ import MediaLightbox from '~/components/media/MediaLightbox.vue'
 
 const props = defineProps<{
   guide: ProductGuide
+  /** Full width under its label, with short steps in one row. */
+  stacked?: boolean
 }>()
 
 const walkthroughImages = computed(() => (
@@ -38,11 +40,12 @@ function close() {
   <ConsoleRail
     label="Setup"
     aria-labelledby="project-how-heading"
-    :content-class="`${consoleUi.pane} space-y-6`"
+    :stacked="stacked"
+    :content-class="stacked ? `${consoleUi.paneStacked} space-y-8` : `${consoleUi.pane} space-y-6`"
   >
     <h2
       id="project-how-heading"
-      :class="consoleUi.h2Small"
+      :class="stacked ? consoleUi.h2 : consoleUi.h2Small"
     >
       {{ guide.title }}
     </h2>
@@ -55,7 +58,10 @@ function close() {
     </p>
     <ol
       class="m-0 list-none p-0"
-      :class="compact ? 'grid gap-x-10 gap-y-7 sm:grid-cols-2' : 'space-y-10'"
+      :class="[
+        compact ? 'grid gap-y-7 sm:grid-cols-2' : 'space-y-10',
+        compact ? (stacked ? 'gap-x-7 lg:grid-cols-4' : 'gap-x-10') : '',
+      ]"
     >
       <li
         v-for="(step, index) in guide.steps"

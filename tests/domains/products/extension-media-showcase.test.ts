@@ -37,7 +37,7 @@ describe('ExtensionMediaShowcase', () => {
     expect(images[0]?.attributes('src')).toBe('/before-640w.webp')
     expect(images[0]?.attributes('srcset')).toContain('640w')
     expect(images[0]?.attributes('srcset')).not.toContain('.png')
-    expect(images[0]?.attributes('sizes')).toBe('(max-width: 1024px) calc(100vw - 3rem), 32rem')
+    expect(images[0]?.attributes('sizes')).toBe('(max-width: 1200px) calc(100vw - 2.5rem), 1136px')
     expect(images[0]?.attributes('loading')).toBe('eager')
     expect(images[0]?.attributes('fetchpriority')).toBe('high')
     expect(images[1]?.attributes('src')).toBe('/after-640w.webp')
@@ -52,6 +52,38 @@ describe('ExtensionMediaShowcase', () => {
     expect(images[0]?.attributes('loading')).toBe('lazy')
     expect(images[0]?.attributes('fetchpriority')).toBeUndefined()
     expect(images[1]?.attributes('loading')).toBe('lazy')
+    wrapper.unmount()
+  })
+
+  it('moves the divider by pointer and by keyboard, inside the frame', async () => {
+    const wrapper = mountShowcase()
+    const frame = wrapper.find('[data-comparison]')
+    frame.element.getBoundingClientRect = () => ({ left: 100, width: 200 }) as DOMRect
+    const clip = () => (wrapper.findAll('img')[1]!.element as HTMLElement).style.clipPath
+    expect(clip()).toBe('inset(0 0 0 50%)')
+
+    const pointer = (type: string, clientX: number, pointerType = 'mouse') => {
+      frame.element.dispatchEvent(new PointerEvent(type, { clientX, pointerType, button: 0, pointerId: 1, bubbles: true }))
+      return wrapper.vm.$nextTick()
+    }
+    await pointer('pointermove', 150)
+    expect(clip()).toBe('inset(0 0 0 50%)')
+    await pointer('pointerdown', 150)
+    expect(clip()).toBe('inset(0 0 0 25%)')
+    await pointer('pointermove', 900)
+    expect(clip()).toBe('inset(0 0 0 100%)')
+    await pointer('pointerup', 900)
+    await pointer('pointermove', 120)
+    expect(clip()).toBe('inset(0 0 0 100%)')
+
+    // A finger that goes on to scroll the page leaves the divider alone.
+    await pointer('pointerdown', 120, 'touch')
+    await pointer('pointercancel', 120, 'touch')
+    expect(clip()).toBe('inset(0 0 0 100%)')
+
+    await wrapper.find('input[type="range"]').setValue('40')
+    expect(clip()).toBe('inset(0 0 0 40%)')
+    expect(wrapper.find('input').attributes('aria-valuetext')).toBe('40% before, 60% after')
     wrapper.unmount()
   })
 

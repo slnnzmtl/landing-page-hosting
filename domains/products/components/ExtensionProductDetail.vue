@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppPageHeader from '~/components/AppPageHeader.vue'
 import ConsolePage from '~/components/console/ConsolePage.vue'
 import ConsoleRail from '~/components/console/ConsoleRail.vue'
 import { consoleUi } from '~/utils/console-ui'
 import MediaGallery from '~/components/media/MediaGallery.vue'
 import ProductHowItWorks from './ProductHowItWorks.vue'
 import StaticProductActions from './StaticProductActions.vue'
+import ExtensionHero from './ExtensionHero.vue'
+import ExtensionFeatureRows from './ExtensionFeatureRows.vue'
+import ExtensionFeatureCards from './ExtensionFeatureCards.vue'
 import ExtensionMediaShowcase from './ExtensionMediaShowcase.vue'
 import type { HomepageContent } from '~/data/homepage'
 import type { ExtensionProduct } from '../data/types'
+import { groupFeatures } from '../utils/extension-features'
 
 const props = defineProps<{
   project: ExtensionProduct
@@ -23,12 +26,22 @@ const props = defineProps<{
 
 const before = computed(() => props.project.media.find(item => item.presentation === 'comparison_before'))
 const after = computed(() => props.project.media.find(item => item.presentation === 'comparison_after'))
-const hero = computed(() => props.project.media.filter(item => item.presentation === 'hero').slice(0, 1))
+const hasHero = computed(() => props.project.media.some(item => item.presentation === 'hero'))
+const features = computed(() => groupFeatures(props.project.benefits))
 const overview = computed(() => (props.project.description || '')
   .split(/\n{2,}/)
   .map(paragraph => paragraph.trim())
   .filter(Boolean))
-const gallery = computed(() => props.project.media.filter(item => item.presentation === 'gallery'))
+/** Pictures that no feature already shows. */
+const gallery = computed(() => {
+  const shown = new Set(props.project.benefits?.map(benefit => benefit.image?.src))
+  return props.project.media.filter(item => item.presentation === 'gallery' && !shown.has(item.src))
+})
+
+/** Long facts take the whole row of the two-column list. */
+function isLong(value: string): boolean {
+  return value.length > 90
+}
 
 function money(project: ExtensionProduct): string {
   if (project.price.amount === 0) return 'Free'
@@ -41,100 +54,32 @@ function money(project: ExtensionProduct): string {
 
 <template>
   <ConsolePage as="article" :contact="contact">
-    <AppPageHeader
-      :kicker="project.kicker"
-      :title="project.name"
+    <ExtensionHero
+      :project="project"
       :back="{ to: detail.back_href, label: detail.back_label }"
-    >
-      <template #media>
-        <div class="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-console-edge bg-console-panel p-2 sm:size-24 sm:p-2.5 lg:size-auto lg:w-full lg:p-8">
-          <img
-            v-if="project.logo"
-            :src="project.logo.srcThumb || project.logo.src"
-            :alt="project.logo.alt"
-            :width="project.logo.width"
-            :height="project.logo.height"
-            decoding="async"
-            class="h-auto w-full max-w-[14rem]"
-          />
-        </div>
-      </template>
-      <template #description>
-        <div class="space-y-3">
-          <p class="m-0 text-console-text">
-            {{ project.launch?.lead || project.shortDescription }}
-          </p>
-          <p class="m-0 text-base">
-            {{ project.launch?.supportingLine || project.description }}
-          </p>
-          <dl class="flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-console-muted">
-            <div>
-              <dt class="sr-only">
-                Price
-              </dt>
-              <dd class="font-medium text-foreground">
-                {{ money(project) }}
-              </dd>
-            </div>
-            <div v-if="project.softwareRequirements">
-              <dt class="sr-only">
-                Requirements
-              </dt>
-              <dd>
-                {{ project.softwareRequirements }}
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </template>
-      <StaticProductActions
-        v-if="project.launch"
-        :launch="project.launch"
-      />
-    </AppPageHeader>
-
-    <div
-      v-if="hero.length"
-      class="px-5 pb-6 md:px-8 md:pb-8"
-    >
-      <MediaGallery
-        :images="hero"
-        columns="one"
-        priority
-      />
-    </div>
+      :price="money(project)"
+    />
 
     <ConsoleRail
-      v-if="overview.length"
-      aria-labelledby="extension-overview-heading"
-      :content-class="`${consoleUi.pane} space-y-4`"
-      label="Overview"
-    >
-      <h2 id="extension-overview-heading" :class="consoleUi.h2Small">
-        What is {{ project.name }}?
-      </h2>
-      <p
-        v-for="paragraph in overview"
-        :key="paragraph"
-        class="max-w-[38em]"
-        :class="consoleUi.body"
-      >
-        {{ paragraph }}
-      </p>
-    </ConsoleRail>
-
-    <ConsoleRail
-      v-if="project.benefits?.length"
+      v-if="features.rows.length || features.plain.length"
       aria-labelledby="extension-benefits-heading"
-      :content-class="`${consoleUi.pane} space-y-6`"
+      :content-class="`${consoleUi.paneStacked} space-y-8 md:space-y-10`"
       label="Features"
+      stacked
     >
-      <h2 id="extension-benefits-heading" :class="consoleUi.h2Small">
+      <h2 id="extension-benefits-heading" :class="consoleUi.h2">
         {{ detail.benefits_heading_default }}
       </h2>
-      <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ExtensionFeatureRows
+        v-if="features.rows.length"
+        :rows="features.rows"
+      />
+      <ul
+        v-if="features.plain.length"
+        class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      >
         <li
-          v-for="benefit in project.benefits"
+          v-for="benefit in features.plain"
           :key="benefit.title"
           :class="consoleUi.card"
         >
@@ -152,10 +97,11 @@ function money(project: ExtensionProduct): string {
       v-if="gallery.length"
       section-id="extension-gallery"
       aria-labelledby="extension-gallery-heading"
-      :content-class="`${consoleUi.pane} space-y-6`"
+      :content-class="`${consoleUi.paneStacked} space-y-6`"
+      stacked
       label="Gallery"
     >
-      <h2 id="extension-gallery-heading" :class="consoleUi.h2Small">
+      <h2 id="extension-gallery-heading" :class="consoleUi.h2">
         Screenshots
       </h2>
       <MediaGallery
@@ -171,27 +117,55 @@ function money(project: ExtensionProduct): string {
       :after="after"
       :heading="project.mediaHeading"
       :intro="project.mediaIntro"
-      :priority="!hero.length"
-    />
+      :priority="!hasHero"
+    >
+      <ExtensionFeatureCards
+        v-if="features.cards.length"
+        :cards="features.cards"
+      />
+    </ExtensionMediaShowcase>
 
     <ProductHowItWorks
       v-if="project.guide"
       :guide="project.guide"
+      stacked
     />
 
     <ConsoleRail
+      v-if="overview.length"
+      aria-labelledby="extension-overview-heading"
+      :content-class="`${consoleUi.paneStacked} space-y-4`"
+      stacked
+      label="Overview"
+    >
+      <h2 id="extension-overview-heading" :class="consoleUi.h2">
+        What is {{ project.name }}?
+      </h2>
+      <p
+        v-for="paragraph in overview"
+        :key="paragraph"
+        class="max-w-[38em]"
+        :class="consoleUi.body"
+      >
+        {{ paragraph }}
+      </p>
+    </ConsoleRail>
+
+    <ConsoleRail
       aria-labelledby="extension-info-heading"
-      :content-class="`${consoleUi.pane} space-y-6`"
+      :content-class="`${consoleUi.paneStacked} space-y-6`"
+      stacked
       label="Details"
     >
-      <h2 id="extension-info-heading" :class="consoleUi.h2Small">
+      <h2 id="extension-info-heading" :class="consoleUi.h2">
         Product information
       </h2>
-      <dl class="m-0 max-w-3xl text-[15px]">
+      <dl class="m-0 grid gap-x-14 text-[15px] md:grid-cols-2">
         <div
           v-for="fact in project.launch?.trustFacts || []"
           :key="fact.label"
-          class="grid gap-x-6 gap-y-0.5 border-t border-console-line py-3 sm:grid-cols-[160px_1fr]"
+          class="grid gap-x-6 gap-y-0.5 border-t border-console-line py-3 sm:grid-cols-[128px_1fr]"
+          :class="isLong(fact.value) ? 'md:col-span-2' : undefined"
         >
           <dt class="console-label leading-6">
             {{ fact.label }}
@@ -233,22 +207,40 @@ function money(project: ExtensionProduct): string {
       </ul>
     </ConsoleRail>
 
-    <ConsoleRail
+    <section
       v-if="project.launch"
       aria-labelledby="extension-final-cta-heading"
-      :content-class="`${consoleUi.pane} space-y-6`"
-      label="Install"
+      class="px-5 pt-11 md:px-8 md:pt-14"
     >
-      <h2 id="extension-final-cta-heading" :class="consoleUi.h2Small">
-        Install {{ project.name }}
-      </h2>
-      <p :class="consoleUi.body">
-        {{ money(project) }} on the Chrome Web Store.<template v-if="project.softwareRequirements">
-          Works in {{ project.softwareRequirements }}.
-        </template>
-      </p>
-      <StaticProductActions :launch="project.launch" />
-    </ConsoleRail>
+      <div class="flex flex-col gap-5 rounded-[20px] border border-console-edge bg-console-panel bg-[radial-gradient(520px_260px_at_0%_0%,rgb(125_211_192/0.16),transparent)] p-6 md:flex-row md:items-center md:gap-7 md:px-10 md:py-9">
+        <img
+          v-if="project.logo"
+          :src="project.logo.srcThumb || project.logo.src"
+          alt=""
+          width="64"
+          height="64"
+          loading="lazy"
+          decoding="async"
+          class="size-16 shrink-0 rounded-2xl"
+        />
+        <div class="min-w-0 flex-1 space-y-2">
+          <h2 id="extension-final-cta-heading" :class="consoleUi.h2Small">
+            Install {{ project.name }}
+          </h2>
+          <p :class="consoleUi.body">
+            {{ money(project) }} on the Chrome Web Store.<template v-if="project.softwareRequirements">
+              Works in {{ project.softwareRequirements }}.
+            </template>
+          </p>
+        </div>
+        <div class="shrink-0">
+          <StaticProductActions
+            :launch="project.launch"
+            primary-only
+          />
+        </div>
+      </div>
+    </section>
 
     <p
       v-if="project.launch?.trademark"

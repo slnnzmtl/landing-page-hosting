@@ -4,6 +4,7 @@ import type {
   CaseSectionLayout,
   CaseStageLabel,
 } from '../../domains/cases/data/types'
+import type { ProductBenefitDisplay } from '../../domains/products/data/types'
 
 export type DirectusStatus = 'draft' | 'published' | 'archived'
 
@@ -267,7 +268,14 @@ export interface CmsProduct {
   short_description: string
   description?: string | null
   stack_tags?: string[] | null
-  benefits?: Array<{ title: string, description: string }> | null
+  benefits?: Array<{
+    title: string
+    description: string
+    display?: ProductBenefitDisplay | null
+    tag?: string | null
+    /** Id of one of the product's own media items. */
+    media?: number | string | null
+  }> | null
   guide?: {
     title: string
     warning?: string

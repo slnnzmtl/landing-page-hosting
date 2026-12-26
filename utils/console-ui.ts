@@ -10,6 +10,8 @@ export const consoleUi = {
   labelMint: 'console-label m-0 !text-console-mint',
   /** Padding for the content side of a ConsoleRail. */
   pane: 'px-5 pb-11 pt-5 md:px-8 md:py-14',
+  /** The same for a stacked ConsoleRail, whose label already sits above. */
+  paneStacked: 'px-5 pb-11 pt-3 md:px-8 md:pb-14',
   primaryBtn: 'inline-flex min-h-[52px] items-center justify-center rounded-xl bg-console-mint px-6 text-center font-semibold text-console-mint-ink no-underline hover:-translate-y-px md:min-h-[50px]',
   ghostBtn: 'inline-flex min-h-[52px] items-center justify-center rounded-xl border border-console-strong px-6 text-center font-medium text-console-text no-underline hover:-translate-y-px hover:border-console-mint md:min-h-[50px]',
   link: 'text-console-text underline decoration-console-strong underline-offset-4 hover:text-console-mint hover:decoration-console-mint',

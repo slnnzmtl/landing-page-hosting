@@ -16,6 +16,7 @@ import type {
 } from '../../data/homepage'
 import type {
   Product,
+  ProductBenefit,
   ProductImage,
   ProductLaunchCta,
   ProductMedia,
@@ -716,12 +717,12 @@ function productMediaFile(
   return file
 }
 
-const HERO_WEBP_WIDTH = 1280
+const FULL_WEBP_WIDTH = 1280
 
 function mapProductMedia(
   product: CmsProduct,
   catalog: FileCatalog,
-): ProductMedia[] {
+): Map<string, ProductMedia> {
   const media = [...(product.media || [])]
     .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0))
   if (!media.length) {
@@ -733,7 +734,7 @@ function mapProductMedia(
       throw new Error(`Extension product "${product.slug}" requires exactly one ${role} image`)
     }
   }
-  return media.map((item) => {
+  return new Map(media.map((item) => {
     if (!item.alt?.trim()) {
       throw new Error(`Product media ${item.id} requires alt text`)
     }
@@ -743,11 +744,30 @@ function mapProductMedia(
       item.alt,
       item.caption,
     )
-    // A hero spans the full page width, so it also gets a WebP at the original 1280px.
-    const srcset = item.presentation === 'hero' && image.width === HERO_WEBP_WIDTH && image.srcset
-      ? `${image.srcset}, ${publicPathForImageVariant(image.src, HERO_WEBP_WIDTH)} ${HERO_WEBP_WIDTH}w`
+    // The hero and the comparison are shown large, so they also get a WebP at the original 1280px.
+    const srcset = item.presentation !== 'gallery' && image.width === FULL_WEBP_WIDTH && image.srcset
+      ? `${image.srcset}, ${publicPathForImageVariant(image.src, FULL_WEBP_WIDTH)} ${FULL_WEBP_WIDTH}w`
       : image.srcset
-    return { ...image, srcset, presentation: item.presentation }
+    return [String(item.id), { ...image, srcset, presentation: item.presentation }]
+  }))
+}
+
+function mapExtensionBenefits(
+  product: CmsProduct,
+  mediaById: Map<string, ProductMedia>,
+): ProductBenefit[] | undefined {
+  return product.benefits?.map(({ title, description, display, tag, media }) => {
+    const image = media == null || media === '' ? undefined : mediaById.get(String(media))
+    if (!image && (media || display === 'row' || display === 'card')) {
+      throw new Error(`Feature "${title}" of "${product.slug}" needs one of the product's media ids, got "${media ?? ''}"`)
+    }
+    return {
+      title,
+      description,
+      display: display || undefined,
+      tag: tag || undefined,
+      image,
+    }
   })
 }
 
@@ -813,7 +833,7 @@ function mapCmsProduct(
     shortDescription: product.short_description,
     description: product.description ?? undefined,
     logo: logo || undefined,
-    benefits: product.benefits ?? undefined,
+    benefits: product.benefits?.map(({ title, description }) => ({ title, description })),
     guide,
     links: product.evidence_links ?? undefined,
     launch: hasLaunch
@@ -842,10 +862,12 @@ function mapCmsProduct(
       throw new Error(`Extension product "${product.slug}" is missing required presentation fields`)
     }
     const price = productPrice(product)
-    const media = mapProductMedia(product, catalog)
+    const mediaById = mapProductMedia(product, catalog)
+    const media = [...mediaById.values()]
     const installUrl = launchCtas.find(cta => cta.kind === 'primary')?.href
     return {
       ...base,
+      benefits: mapExtensionBenefits(product, mediaById),
       detailTemplate: 'extension',
       kicker: product.kicker,
       price,

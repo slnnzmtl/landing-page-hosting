@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import MediaGallery from '~/components/media/MediaGallery.vue'
 import ProductHowItWorks from '~/domains/products/components/ProductHowItWorks.vue'
 import ExtensionProductDetail from '~/domains/products/components/ExtensionProductDetail.vue'
-import type { ExtensionProduct, ProductMedia } from '~/domains/products/data/types'
+import type { ExtensionProduct, ProductBenefit, ProductMedia } from '~/domains/products/data/types'
 
 function media(presentation: ProductMedia['presentation'], label: string): ProductMedia {
   return {
@@ -20,7 +20,7 @@ function media(presentation: ProductMedia['presentation'], label: string): Produ
 
 const comparison = [media('comparison_before', 'before'), media('comparison_after', 'after')]
 
-function mountDetail(items: ProductMedia[]) {
+function mountDetail(items: ProductMedia[], benefits?: ProductBenefit[]) {
   const project: ExtensionProduct = {
     slug: 'example',
     name: 'Example',
@@ -32,8 +32,12 @@ function mountDetail(items: ProductMedia[]) {
     softwareRequirements: 'Chrome 121+',
     mediaHeading: 'See the difference',
     media: items,
+    benefits,
     links: [{ label: 'Source repository', href: 'https://example.test/source' }],
-    launch: { lead: 'Lead.', supportingLine: 'Support.', ctas: [], trustFacts: [] },
+    launch: { lead: 'Lead.', supportingLine: 'Support.', ctas: [], trustFacts: [
+      { label: 'License', value: 'MIT' },
+      { label: 'Scope', value: 'One site' },
+    ] },
   }
   return mount(ExtensionProductDetail, {
     props: {
@@ -61,6 +65,34 @@ describe('ExtensionProductDetail', () => {
       '/after-640w.webp',
     ])
     expect(images.map(img => img.attributes('loading'))).toEqual(['eager', 'lazy', 'lazy', 'lazy'])
+  })
+
+  it('floats a second hero picture over the first', () => {
+    const images = mountDetail([...comparison, media('hero', 'hero'), media('hero', 'overlay')]).findAll('header img')
+    expect(images.map(img => img.attributes('src'))).toEqual(['/hero-640w.webp', '/overlay-640w.webp'])
+    expect(images.map(img => img.attributes('fetchpriority'))).toEqual(['high', undefined])
+  })
+
+  it('puts the price, license and requirements under the title', () => {
+    expect(mountDetail(comparison).findAll('header li').map(li => li.text())).toEqual(['Free', 'MIT', 'Chrome 121+'])
+  })
+
+  it('shows features as rows with points, as cards, or as plain text', () => {
+    const [player, theme, spare] = ['player', 'theme', 'spare'].map(label => media('gallery', label))
+    const wrapper = mountDetail([...comparison, player!, theme!, spare!], [
+      { title: 'Player', description: 'Plays.', display: 'row', tag: 'New', image: player },
+      { title: 'Timer', description: 'Stops.', display: 'point' },
+      { title: 'Themes', description: 'Colors.', display: 'card', image: theme },
+      { title: 'Plain', description: 'Text.' },
+    ])
+    const features = wrapper.find('[aria-labelledby="extension-benefits-heading"]')
+    expect(features.findAll('h3').map(h => h.text())).toEqual(['Player', 'Plain'])
+    expect(features.text()).toContain('New')
+    expect(features.find('strong').text()).toBe('Timer.')
+    const showcase = wrapper.find('[aria-labelledby="extension-showcase-heading"]')
+    expect(showcase.findAll('h3').map(h => h.text())).toEqual(['Themes'])
+    // Pictures a feature shows are not repeated in the gallery.
+    expect(wrapper.findAll('#extension-gallery img').map(img => img.attributes('src'))).toEqual(['/spare-640w.webp'])
   })
 
   it('falls back to the comparison as the eager image without a hero', () => {
@@ -95,6 +127,10 @@ describe('ProductHowItWorks layout', () => {
       props: { guide: { title: 'How to use', steps } },
     }).find('ol').classes()
     expect(classes([step])).toContain('sm:grid-cols-2')
+    expect(classes([step])).not.toContain('lg:grid-cols-4')
+    expect(mount(ProductHowItWorks, {
+      props: { guide: { title: 'How to use', steps: [step] }, stacked: true },
+    }).find('ol').classes()).toContain('lg:grid-cols-4')
     expect(classes([step, { ...step, image: media('gallery', 'guide') }])).not.toContain('sm:grid-cols-2')
   })
 })
