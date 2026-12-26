@@ -150,20 +150,37 @@ describe('extension product mapping', () => {
     })
   })
 
-  it('adds a full-width WebP for a 1280px hero only', () => {
+  it('adds a full-width WebP for the pictures shown large, not for the gallery', () => {
     const product = mapPortfolio({
       ...extensionPortfolio,
       products: [{
         ...extensionProduct,
-        media: extensionProduct.media?.map(item => (
-          item.presentation === 'gallery' ? { ...item, presentation: 'hero' as const } : item
-        )),
+        media: [
+          ...extensionProduct.media!,
+          { ...extensionProduct.media!.find(item => item.presentation === 'gallery')!, id: 5, presentation: 'hero' as const },
+        ],
       }],
     }, BASE).products[0]!
     if (product.detailTemplate !== 'extension') throw new Error('expected extension')
     const srcset = (presentation: string) => product.media.find(item => item.presentation === presentation)?.srcset
     expect(srcset('hero')).toContain('/projects/soundcloud-ui-toolkit/gallery-1280w.webp 1280w')
-    expect(srcset('comparison_after')).not.toContain('1280w')
+    expect(srcset('comparison_after')).toContain('1280w')
+    expect(srcset('gallery')).not.toContain('1280w')
+  })
+
+  it('links features to the product media and rejects a missing picture', () => {
+    const withBenefits = (benefits: CmsProduct['benefits']) => mapPortfolio({
+      ...extensionPortfolio,
+      products: [{ ...extensionProduct, benefits }],
+    }, BASE).products[0]!.benefits
+    const [row, plain] = withBenefits([
+      { title: 'Controls', description: 'In the toolbar.', display: 'row', tag: 'New', media: 4 },
+      { title: 'Plain', description: 'Text.' },
+    ])!
+    expect(row).toMatchObject({ display: 'row', tag: 'New', image: { alt: 'SoundCloud extension controls' } })
+    expect(plain?.image).toBeUndefined()
+    expect(() => withBenefits([{ title: 'Gone', description: '', display: 'row', media: 99 }])).toThrow(/"Gone".*media ids.*"99"/)
+    expect(() => withBenefits([{ title: 'Empty', description: '', display: 'card' }])).toThrow(/"Empty"/)
   })
 
   it('fails closed when comparison media has no accessible alt text', () => {

@@ -144,6 +144,13 @@ Nuxt can drop a layer page when another layer already owns the same route name (
 
 First product: **Simple Rekordbox Converter** at `/products/rekordbox-playlist-converter`. Evergreen copy lives in Directus. GitHub release versions and download URLs are fetched in the browser from `https://api.github.com/repos/slnnzmtl/rekordbox-playlist-converter/releases` (no token, 1-hour localStorage cache, stale cache if GitHub is down).
 
+### Extension pages (`detail_template: extension`)
+
+- **Hero:** the first `hero` media item is the main picture; a second one floats over its corner.
+- **Features:** each `benefits` item may add `display` (`row`, `card` or `point`), `media` (the id of one of the product's media items; required for rows and cards) and `tag` (a short label above a row's title). A `point` is listed under the row before it. An item without `display` is a plain text card. Cards appear under the before/after comparison. An unknown media id fails the build.
+- **Gallery:** shows the `gallery` media that no row or card shows.
+- **Heading above the features:** `products_page_settings.benefits_heading_default`.
+
 ## Case studies (`domains/cases`)
 
 Published Directus `projects` with `case_enabled=true` generate `/projects/:slug` at build time. The `/projects` index lists published project summaries. Case copy, sections, media, and approved claims come from Directus; Nuxt maps section `kind` values to Vue components and never renders CMS HTML.

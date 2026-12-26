@@ -39,9 +39,16 @@ export interface ProductLaunch {
   trademark?: string
 }
 
+/** How an extension page shows a feature; without one it is a plain text card. */
+export type ProductBenefitDisplay = 'row' | 'card' | 'point'
+
 export interface ProductBenefit {
   title: string
   description: string
+  display?: ProductBenefitDisplay
+  /** Short label above a row's title, e.g. "New in 1.8". */
+  tag?: string
+  image?: ProductMedia
 }
 
 export interface ProductGuideStep {
