@@ -34,7 +34,8 @@ const overview = computed(() => (props.project.description || '')
   .filter(Boolean))
 /** Pictures that no feature already shows. */
 const gallery = computed(() => {
-  const shown = new Set(props.project.benefits?.map(benefit => benefit.image?.src))
+  const { rows, cards } = features.value
+  const shown = new Set([...rows.map(row => row.feature), ...cards].map(feature => feature.image.src))
   return props.project.media.filter(item => item.presentation === 'gallery' && !shown.has(item.src))
 })
 

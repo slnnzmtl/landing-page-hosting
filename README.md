@@ -148,7 +148,7 @@ First product: **Simple Rekordbox Converter** at `/products/rekordbox-playlist-c
 
 - **Hero:** the first `hero` media item is the main picture; a second one floats over its corner.
 - **Features:** each `benefits` item may add `display` (`row`, `card` or `point`), `media` (the id of one of the product's media items; required for rows and cards) and `tag` (a short label above a row's title). A `point` is listed under the row before it. An item without `display` is a plain text card. Cards appear under the before/after comparison. An unknown media id fails the build.
-- **Gallery:** shows only `gallery` media that no feature uses.
+- **Gallery:** shows the `gallery` media that no row or card shows.
 - **Heading above the features:** `products_page_settings.benefits_heading_default`.
 
 ## Case studies (`domains/cases`)

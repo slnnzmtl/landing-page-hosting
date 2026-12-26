@@ -62,8 +62,8 @@ describe('ExtensionMediaShowcase', () => {
     const clip = () => (wrapper.findAll('img')[1]!.element as HTMLElement).style.clipPath
     expect(clip()).toBe('inset(0 0 0 50%)')
 
-    const pointer = (type: string, clientX: number, pointerType = 'mouse') => {
-      frame.element.dispatchEvent(new PointerEvent(type, { clientX, pointerType, button: 0, pointerId: 1, bubbles: true }))
+    const pointer = (type: string, clientX: number, pointerType = 'mouse', clientY = 0) => {
+      frame.element.dispatchEvent(new PointerEvent(type, { clientX, clientY, pointerType, button: 0, pointerId: 1, bubbles: true }))
       return wrapper.vm.$nextTick()
     }
     await pointer('pointermove', 150)
@@ -78,8 +78,13 @@ describe('ExtensionMediaShowcase', () => {
 
     // A finger that goes on to scroll the page leaves the divider alone.
     await pointer('pointerdown', 120, 'touch')
-    await pointer('pointercancel', 120, 'touch')
+    await pointer('pointermove', 122, 'touch', 30)
+    await pointer('pointercancel', 122, 'touch', 30)
     expect(clip()).toBe('inset(0 0 0 100%)')
+    await pointer('pointerdown', 120, 'touch')
+    await pointer('pointermove', 160, 'touch', 5)
+    expect(clip()).toBe('inset(0 0 0 30%)')
+    await pointer('pointerup', 160, 'touch', 5)
 
     await wrapper.find('input[type="range"]').setValue('40')
     expect(clip()).toBe('inset(0 0 0 40%)')
@@ -91,7 +96,7 @@ describe('ExtensionMediaShowcase', () => {
     const wrapper = mountShowcase()
     expect(wrapper.find('img[src="/before.png"]').exists()).toBe(false)
 
-    await wrapper.find('button[aria-label="View full size: before caption"]').trigger('click')
+    await wrapper.find('button[aria-label*="View full size: before caption"]').trigger('click')
 
     expect(document.body.querySelector('img[src="/before.png"]')).not.toBeNull()
     wrapper.unmount()

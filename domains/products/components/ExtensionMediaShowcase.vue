@@ -25,6 +25,8 @@ const activeIndex = ref<number | null>(null)
 const position = ref(50)
 const frame = ref<HTMLElement | null>(null)
 const dragging = ref(false)
+/** Where a touch began, until it proves to be a sideways drag. */
+let touchStart: { x: number, y: number } | null = null
 
 function moveTo(event: MouseEvent) {
   const box = frame.value?.getBoundingClientRect()
@@ -37,11 +39,18 @@ function startDrag(event: PointerEvent) {
   dragging.value = true
   frame.value?.setPointerCapture?.(event.pointerId)
   // A touch may turn out to be a page scroll, so it moves the divider only once it drags sideways.
-  if (event.pointerType === 'mouse') moveTo(event)
+  touchStart = event.pointerType === 'mouse' ? null : { x: event.clientX, y: event.clientY }
+  if (!touchStart) moveTo(event)
 }
 
 function drag(event: PointerEvent) {
-  if (dragging.value) moveTo(event)
+  if (!dragging.value) return
+  if (touchStart) {
+    const across = Math.abs(event.clientX - touchStart.x)
+    if (across < 4 || across <= Math.abs(event.clientY - touchStart.y)) return
+    touchStart = null
+  }
+  moveTo(event)
 }
 </script>
 
@@ -142,7 +151,7 @@ function drag(event: PointerEvent) {
           :key="image.src"
           type="button"
           class="inline-flex min-h-11 cursor-zoom-in items-center gap-1.5 text-left hover:text-console-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          :aria-label="`View full size: ${image.caption || image.alt}`"
+          :aria-label="`${index === 0 ? 'Before' : 'After'}. View full size: ${image.caption || image.alt}`"
           @click="activeIndex = index"
         >
           <span><span class="font-medium text-foreground">{{ index === 0 ? 'Before.' : 'After.' }}</span>

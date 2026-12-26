@@ -95,6 +95,15 @@ describe('ExtensionProductDetail', () => {
     expect(wrapper.findAll('#extension-gallery img').map(img => img.attributes('src'))).toEqual(['/spare-640w.webp'])
   })
 
+  it('keeps a picture in the gallery when its feature does not show it, and a point without a row as text', () => {
+    const timer = media('gallery', 'timer')
+    const wrapper = mountDetail([...comparison, timer], [
+      { title: 'Timer', description: 'Stops.', display: 'point', image: timer },
+    ])
+    expect(wrapper.find('[aria-labelledby="extension-benefits-heading"] h3').text()).toBe('Timer')
+    expect(wrapper.findAll('#extension-gallery img')).toHaveLength(1)
+  })
+
   it('falls back to the comparison as the eager image without a hero', () => {
     const images = mountDetail(comparison).findAll('img')
     expect(images.map(img => img.attributes('loading'))).toEqual(['eager', 'lazy'])
