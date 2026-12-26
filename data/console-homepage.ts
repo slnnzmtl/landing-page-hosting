@@ -188,9 +188,9 @@ export const tools = {
     short: 'Convert a playlist to WAV or AIFF without changing the originals.',
     icon: `${RB}/simple-rekordbox-converter-logo-256w.webp`,
     image: {
-      src: `${RB}/macos-app-conversion-preview-960w.webp`,
-      srcset: `${RB}/macos-app-conversion-preview-600w.webp 600w, ${RB}/macos-app-conversion-preview-960w.webp 960w, ${RB}/macos-app-conversion-preview-1280w.webp 1280w`,
-      alt: 'Rekordbox Converter macOS app previewing one playlist conversion',
+      src: `${RB}/macos-app-conversion-preview-v2-2-960w.webp`,
+      srcset: `${RB}/macos-app-conversion-preview-v2-2-640w.webp 640w, ${RB}/macos-app-conversion-preview-v2-2-960w.webp 960w, ${RB}/macos-app-conversion-preview-v2-2-1280w.webp 1280w`,
+      alt: 'Rekordbox Converter macOS app listing what happens to each track before converting',
     },
     link: { label: 'Rekordbox Converter details and setup', href: '/products/rekordbox-playlist-converter' },
   },

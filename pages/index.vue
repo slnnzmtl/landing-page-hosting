@@ -473,8 +473,8 @@ const phoneTools = [
               :srcset="tools.rekordbox.image.srcset"
               sizes="(min-width: 1024px) 310px, 300px"
               :alt="tools.rekordbox.image.alt"
-              width="1920"
-              height="1080"
+              width="2240"
+              height="1520"
               loading="lazy"
               :class="toolShot"
             />
