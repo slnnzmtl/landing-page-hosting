@@ -62,6 +62,36 @@ export interface ProductGuide {
   title: string
   warning?: string
   steps: ProductGuideStep[]
+  /** Installing and first opening a downloaded app; shown above the walkthrough. */
+  firstRun?: ProductFirstRunGuide
+}
+
+/** Drawings in FirstRunPicture.vue; the CMS names one per step. */
+export type FirstRunPictureName
+  = | 'install'
+    | 'warning-done'
+    | 'warning-cancel'
+    | 'open-anyway'
+    | 'control-click'
+    | 'first-start'
+
+export interface ProductFirstRunStep {
+  title: string
+  body?: string
+  picture?: FirstRunPictureName
+  /** What differs between the guide's versions; replaces the step's own text or drawing. */
+  variants?: Array<{ version: string, body?: string, picture?: FirstRunPictureName }>
+}
+
+export interface ProductFirstRunGuide {
+  title: string
+  intro?: string
+  warning?: string
+  /** The visitor picks one; the first is chosen at the start. */
+  versions?: Array<{ id: string, label: string, name: string }>
+  versionHint?: string
+  steps: ProductFirstRunStep[]
+  help?: ProductLink & { text: string }
 }
 
 export interface GithubRepoRef {
