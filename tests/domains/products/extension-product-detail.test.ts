@@ -130,6 +130,15 @@ describe('MediaGallery odd rows', () => {
 })
 
 describe('ProductHowItWorks layout', () => {
+  it('gives each guide on a page its own anchor, label and heading', () => {
+    const guide = { title: 'Open it for the first time', steps: [{ title: 'Open', body: 'Open it.' }] }
+    const first = mount(ProductHowItWorks, { props: { guide, label: 'First run', sectionId: 'first-run' } })
+    expect(first.find('section').attributes()).toMatchObject({ 'id': 'first-run', 'aria-labelledby': 'first-run-heading' })
+    expect(first.find('#first-run-heading').text()).toBe(guide.title)
+    expect(first.text()).toContain('First run')
+    expect(mount(ProductHowItWorks, { props: { guide } }).find('#project-how-heading').exists()).toBe(true)
+  })
+
   it('uses the compact grid only when no step has a screenshot', () => {
     const step = { title: 'Open', body: 'Open it.' }
     const classes = (steps: Array<typeof step & { image?: ProductMedia }>) => mount(ProductHowItWorks, {

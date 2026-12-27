@@ -291,6 +291,11 @@ export interface CmsProduct {
         caption?: string
       }
     }>
+    firstRun?: {
+      title: string
+      warning?: string
+      steps: Array<{ title: string, body: string }>
+    }
   } | null
   launch_lead?: string | null
   launch_supporting_line?: string | null

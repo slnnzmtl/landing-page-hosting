@@ -23,6 +23,20 @@ describe('product mapping (CMS-mapped)', () => {
     expect(sampleConverter.guide?.warning).toMatch(/Imported Library/)
   })
 
+  it('passes through the first-run guide, and does without one', () => {
+    expect(sampleConverter.guide?.firstRun?.title).toBe('Open it for the first time')
+    expect(sampleConverter.guide?.firstRun?.warning).toMatch(/this page/)
+    expect(sampleConverter.guide?.firstRun?.steps.map(step => step.title)).toEqual(['Try to open it once', 'Allow it'])
+
+    const [product, ...rest] = cmsPortfolioFixture.products
+    const without = mapPortfolio({
+      ...cmsPortfolioFixture,
+      products: [{ ...product, guide: { ...product.guide!, firstRun: undefined } }, ...rest],
+    }, BASE)
+    expect(without.products[0].guide?.firstRun).toBeUndefined()
+    expect(without.products[0].guide?.steps).toHaveLength(2)
+  })
+
   it('passes through launch CTAs and trust facts', () => {
     expect(sampleConverter.launch?.macosDownloadWarning).toMatch(/ad hoc signed/)
     expect(sampleConverter.launch?.ctas.map(cta => cta.label)).toEqual([

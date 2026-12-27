@@ -136,6 +136,13 @@ const benefitsHeading = computed(() => (
     </AppPageHeader>
 
     <ProductHowItWorks
+      v-if="project.guide?.firstRun"
+      :guide="project.guide.firstRun"
+      label="First run"
+      section-id="first-run"
+    />
+
+    <ProductHowItWorks
       v-if="project.guide"
       :guide="project.guide"
     />

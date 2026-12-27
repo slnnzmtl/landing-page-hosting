@@ -813,6 +813,11 @@ function mapCmsProduct(
             ? rewriteGuideImage(catalog, step.image)
             : undefined,
         })),
+        firstRun: product.guide.firstRun && {
+          title: product.guide.firstRun.title,
+          warning: product.guide.firstRun.warning,
+          steps: product.guide.firstRun.steps.map(({ title, body }) => ({ title, body })),
+        },
       }
     : undefined
   const launchCtas = mapLaunchCtas(product.launch_ctas)

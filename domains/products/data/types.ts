@@ -62,6 +62,8 @@ export interface ProductGuide {
   title: string
   warning?: string
   steps: ProductGuideStep[]
+  /** Installing and first opening a downloaded app; shown above the walkthrough. */
+  firstRun?: Omit<ProductGuide, 'firstRun'>
 }
 
 export interface GithubRepoRef {

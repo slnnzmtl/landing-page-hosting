@@ -496,6 +496,14 @@ export const cmsPortfolioFixture: CmsPortfolioRaw = {
             },
           },
         ],
+        firstRun: {
+          title: 'Open it for the first time',
+          warning: 'Allow it only if you downloaded it from this page.',
+          steps: [
+            { title: 'Try to open it once', body: 'macOS shows a warning.' },
+            { title: 'Allow it', body: 'Click Open Anyway.' },
+          ],
+        },
       },
       github_owner: 'example-org',
       github_repo: 'sample-converter',
