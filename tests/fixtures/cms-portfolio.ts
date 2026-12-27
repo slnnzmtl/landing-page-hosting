@@ -498,11 +498,32 @@ export const cmsPortfolioFixture: CmsPortfolioRaw = {
         ],
         firstRun: {
           title: 'Open it for the first time',
+          intro: 'macOS blocks the first start.',
           warning: 'Allow it only if you downloaded it from this page.',
-          steps: [
-            { title: 'Try to open it once', body: 'macOS shows a warning.' },
-            { title: 'Allow it', body: 'Click Open Anyway.' },
+          versions: [
+            { id: '15', label: '15 or later', name: 'macOS 15 or later' },
+            { id: '12', label: '12 to 14', name: 'macOS 12 to 14' },
           ],
+          version_hint: 'Not sure? Open About This Mac.',
+          steps: [
+            {
+              title: 'Try to open it once',
+              body: 'macOS shows a warning.',
+              variants: [
+                { version: '15', picture: 'warning-done' },
+                { version: '12', picture: 'warning-cancel' },
+              ],
+            },
+            {
+              title: 'Allow it',
+              variants: [
+                { version: '15', body: 'Click Open Anyway.', picture: 'open-anyway' },
+                { version: '12', body: 'Hold Control and click the app.', picture: 'control-click' },
+              ],
+            },
+            { title: 'Get started', body: 'Answer two questions.', picture: 'first-start' },
+          ],
+          help: { text: 'Still blocked?', label: 'Usage guide', href: 'https://example.test/usage' },
         },
       },
       github_owner: 'example-org',

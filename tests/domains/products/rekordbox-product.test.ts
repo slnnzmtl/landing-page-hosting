@@ -26,7 +26,8 @@ describe('product mapping (CMS-mapped)', () => {
   it('passes through the first-run guide, and does without one', () => {
     expect(sampleConverter.guide?.firstRun?.title).toBe('Open it for the first time')
     expect(sampleConverter.guide?.firstRun?.warning).toMatch(/this page/)
-    expect(sampleConverter.guide?.firstRun?.steps.map(step => step.title)).toEqual(['Try to open it once', 'Allow it'])
+    expect(sampleConverter.guide?.firstRun?.steps.map(step => step.title)).toEqual(['Try to open it once', 'Allow it', 'Get started'])
+    expect(sampleConverter.guide?.firstRun?.versionHint).toMatch(/About This Mac/)
 
     const [product, ...rest] = cmsPortfolioFixture.products
     const without = mapPortfolio({

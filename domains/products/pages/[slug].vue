@@ -7,6 +7,7 @@ import MediaGallery from '~/components/media/MediaGallery.vue'
 import GithubReleases from '../components/GithubReleases.vue'
 import ProductLaunchActions from '../components/ProductLaunchActions.vue'
 import ProductTrustPanel from '../components/ProductTrustPanel.vue'
+import ProductFirstRun from '../components/ProductFirstRun.vue'
 import ProductHowItWorks from '../components/ProductHowItWorks.vue'
 import ExtensionProductDetail from '../components/ExtensionProductDetail.vue'
 import { resolveSiteUrl } from '~/utils/seo'
@@ -135,11 +136,9 @@ const benefitsHeading = computed(() => (
       </div>
     </AppPageHeader>
 
-    <ProductHowItWorks
+    <ProductFirstRun
       v-if="project.guide?.firstRun"
       :guide="project.guide.firstRun"
-      label="First run"
-      section-id="first-run"
     />
 
     <ProductHowItWorks

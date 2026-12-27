@@ -4,7 +4,7 @@ import type {
   CaseSectionLayout,
   CaseStageLabel,
 } from '../../domains/cases/data/types'
-import type { ProductBenefitDisplay } from '../../domains/products/data/types'
+import type { ProductBenefitDisplay, ProductFirstRunGuide } from '../../domains/products/data/types'
 
 export type DirectusStatus = 'draft' | 'published' | 'archived'
 
@@ -293,8 +293,12 @@ export interface CmsProduct {
     }>
     firstRun?: {
       title: string
+      intro?: string
       warning?: string
-      steps: Array<{ title: string, body: string }>
+      versions?: ProductFirstRunGuide['versions']
+      version_hint?: string
+      steps: ProductFirstRunGuide['steps']
+      help?: ProductFirstRunGuide['help']
     }
   } | null
   launch_lead?: string | null

@@ -5,17 +5,11 @@ import ConsoleRail from '~/components/console/ConsoleRail.vue'
 import { consoleUi } from '~/utils/console-ui'
 import MediaLightbox from '~/components/media/MediaLightbox.vue'
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   guide: ProductGuide
-  label?: string
-  /** Anchor of the section; a page with two guides needs one for each. */
-  sectionId?: string
   /** Full width under its label, with short steps in one row. */
   stacked?: boolean
-}>(), {
-  label: 'Setup',
-  sectionId: 'project-how',
-})
+}>()
 
 const walkthroughImages = computed(() => (
   props.guide.steps
@@ -44,14 +38,13 @@ function close() {
 
 <template>
   <ConsoleRail
-    :section-id="sectionId"
-    :label="label"
-    :aria-labelledby="`${sectionId}-heading`"
+    label="Setup"
+    aria-labelledby="project-how-heading"
     :stacked="stacked"
     :content-class="stacked ? `${consoleUi.paneStacked} space-y-8` : `${consoleUi.pane} space-y-6`"
   >
     <h2
-      :id="`${sectionId}-heading`"
+      id="project-how-heading"
       :class="stacked ? consoleUi.h2 : consoleUi.h2Small"
     >
       {{ guide.title }}

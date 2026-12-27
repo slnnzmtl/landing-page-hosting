@@ -815,8 +815,12 @@ function mapCmsProduct(
         })),
         firstRun: product.guide.firstRun && {
           title: product.guide.firstRun.title,
+          intro: product.guide.firstRun.intro,
           warning: product.guide.firstRun.warning,
-          steps: product.guide.firstRun.steps.map(({ title, body }) => ({ title, body })),
+          versions: product.guide.firstRun.versions,
+          versionHint: product.guide.firstRun.version_hint,
+          steps: product.guide.firstRun.steps,
+          help: product.guide.firstRun.help,
         },
       }
     : undefined
