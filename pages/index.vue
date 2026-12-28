@@ -16,6 +16,7 @@ import {
   consoleSeo,
   contact,
   employers,
+  employersHeading,
   services,
   stack,
   subbly,
@@ -91,31 +92,50 @@ const phoneTools = [
       </section>
 
       <!-- Employers -->
-      <section aria-label="Previous employers" class="flex flex-wrap">
-        <div class="hidden flex-none basis-[200px] px-8 pt-7 md:block">
-          <p class="console-label m-0">
-            Previously
-          </p>
+      <section aria-labelledby="employers-heading" class="flex flex-wrap">
+        <div class="w-full px-5 pt-1 md:w-auto md:flex-none md:basis-[200px] md:px-8 md:pt-7">
+          <h2 id="employers-heading" class="console-label m-0 font-normal">
+            {{ employersHeading }}
+          </h2>
         </div>
-        <div class="grid min-w-0 flex-[999_1_560px] grid-cols-1 gap-x-6 gap-y-3.5 p-5 md:grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] md:gap-y-5 md:px-8 md:py-6">
-          <div v-for="employer in employers" :key="employer.name" class="flex items-center gap-3">
-            <img
-              :src="employer.logo"
-              alt=""
-              width="28"
-              height="28"
-              class="size-7 flex-none rounded-[7px] grayscale"
-            />
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-baseline gap-x-2 text-[15px] font-medium">
-                {{ employer.name }}<span class="console-label whitespace-nowrap">{{ employer.years }}</span>
-              </div>
-              <div class="text-[13px] text-console-muted">
-                {{ employer.scope }}
-              </div>
-            </div>
-          </div>
-        </div>
+        <!-- Each row opens that role on /experience. Rows are at least 44px tall so they are easy to tap.
+             The chevron marks them as links on touch screens; wider screens have hover instead. -->
+        <ul class="m-0 grid min-w-0 flex-[999_1_560px] list-none grid-cols-1 gap-x-6 gap-y-0.5 px-5 pb-5 pt-2 md:grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] md:gap-y-2 md:px-8 md:py-4">
+          <li v-for="employer in employers" :key="employer.name" class="min-w-0">
+            <AppLink
+              :href="employer.href"
+              class="group -mx-2 flex min-h-[52px] items-center gap-3 rounded-[10px] px-2 py-1.5 text-console-text no-underline hover:bg-console-raised active:bg-console-raised"
+            >
+              <img
+                :src="employer.logo"
+                alt=""
+                width="28"
+                height="28"
+                class="size-7 flex-none rounded-[7px] grayscale transition-[filter] duration-300 group-hover:grayscale-0 group-focus-visible:grayscale-0"
+              />
+              <span class="min-w-0 flex-1">
+                <span class="flex flex-wrap items-baseline gap-x-2 text-[15px] font-medium group-hover:text-console-mint">
+                  {{ employer.name }}<span class="console-label whitespace-nowrap">{{ employer.years }}</span>
+                </span>
+                <span class="block text-[13px] text-console-muted">
+                  {{ employer.scope }}
+                </span>
+              </span>
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="flex-none text-console-muted group-hover:text-console-mint md:hidden"
+              ><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+            </AppLink>
+          </li>
+        </ul>
       </section>
 
       <!-- Work -->
