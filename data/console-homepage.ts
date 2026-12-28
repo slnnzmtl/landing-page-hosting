@@ -51,13 +51,18 @@ export interface Employer {
   years: string
   scope: string
   logo: string
+  /** Where the row leads: this role's entry on /experience. The hash is the role's Directus `key`. */
+  href: string
 }
 
+/** Heading above the employer rows, shown at every width. */
+export const employersHeading = 'Previously'
+
 export const employers: Employer[] = [
-  { name: 'Upwork', years: '2025–26', scope: 'Marketplace reputation', logo: '/images/experience/upwork.png' },
-  { name: 'Subbly', years: '2023–24', scope: 'Merchant onboarding and checkout', logo: '/images/experience/subbly.png' },
-  { name: 'Woki.one', years: '2023', scope: 'CRM engineering lead', logo: '/images/experience/woki.png' },
-  { name: 'Capgemini Engineering', years: '2022–23', scope: 'Analytics dashboards', logo: '/images/experience/capgemini.png' },
+  { name: 'Upwork', years: '2025–26', scope: 'Marketplace reputation', logo: '/images/experience/upwork.png', href: `${EXPERIENCE_PATH}#upwork-reputation-team` },
+  { name: 'Subbly', years: '2023–24', scope: 'Merchant onboarding and checkout', logo: '/images/experience/subbly.png', href: `${EXPERIENCE_PATH}#subbly-senior-software-developer` },
+  { name: 'Woki.one', years: '2023', scope: 'CRM engineering lead', logo: '/images/experience/woki.png', href: `${EXPERIENCE_PATH}#woki-lead-software-developer` },
+  { name: 'Capgemini Engineering', years: '2022–23', scope: 'Analytics dashboards', logo: '/images/experience/capgemini.png', href: `${EXPERIENCE_PATH}#capgemini-software-developer` },
 ]
 
 export const conciera = {
