@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import CaseClaims from '~/domains/cases/components/CaseClaims.vue'
+import CaseHero from '~/domains/cases/components/CaseHero.vue'
 import CaseMedia from '~/domains/cases/components/CaseMedia.vue'
 import NarrativeSection from '~/domains/cases/components/sections/NarrativeSection.vue'
 import CaseGallery from '~/domains/cases/components/sections/CaseGallery.vue'
 import DecisionComparison from '~/domains/cases/components/sections/DecisionComparison.vue'
-import type { CaseImage, CaseSection } from '~/domains/cases/data/types'
+import WorkflowSection from '~/domains/cases/components/sections/WorkflowSection.vue'
+import CaseDemoSection from '~/domains/cases/components/sections/CaseDemoSection.vue'
+import type { CaseImage, CaseSection, CaseStudy } from '~/domains/cases/data/types'
+import type { HomepageContent } from '~/data/homepage'
+import { openCaseLightboxKey } from '~/domains/cases/utils/lightbox'
+import { CONCIERA_URL, caseDemos, caseLiveLinks, conciera } from '~/data/console-homepage'
 
 const nuxtLinkStub = {
   props: ['to'],
@@ -148,5 +154,108 @@ describe('case media and layouts', () => {
     expect(wrapper.find('ol').exists()).toBe(true)
     expect(wrapper.find('ol').findAll('li')).toHaveLength(2)
     expect(wrapper.find('ol').classes()).toContain('max-w-[70ch]')
+  })
+})
+
+describe('workflow steps', () => {
+  function steps(count: number) {
+    return mount(WorkflowSection, {
+      props: {
+        section: section({
+          kind: 'workflow',
+          layout: 'cards',
+          items: Array.from({ length: count }, (_, index) => ({ title: `Step ${index + 1}`, summary: 'Summary.' })),
+        }),
+        media: [],
+      },
+      global: { provide: { [openCaseLightboxKey as symbol]: () => {} } },
+    }).get('ol')
+  }
+
+  it('lays three steps out in one row of three', () => {
+    expect(steps(3).classes()).toContain('sm:grid-cols-3')
+  })
+
+  it('lays four steps out as two rows of two, with no leftover step', () => {
+    const list = steps(4)
+    expect(list.classes()).toContain('sm:grid-cols-2')
+    expect(list.classes()).not.toContain('sm:grid-cols-3')
+    expect(list.findAll('li')).toHaveLength(4)
+  })
+})
+
+describe('case live product link', () => {
+  const caseStudy = {
+    slug: 'conciera',
+    name: 'Conciera',
+    caseLeadParagraphs: ['Lead paragraph.'],
+    stackTags: [],
+    evidenceLinks: [],
+    sections: [],
+    claims: [],
+    seo: { title: 'Conciera', description: 'Description.' },
+  } satisfies CaseStudy
+
+  const homepage = {
+    featuredWorkHeading: 'Featured projects',
+    navItems: [{ label: 'Contact', href: '/contact' }],
+  } as HomepageContent
+
+  const heroGlobal = {
+    stubs: {
+      NuxtLink: nuxtLinkStub,
+      AppBackLink: { template: '<a><slot /></a>' },
+      CaseFacts: true,
+      CaseMedia: true,
+    },
+    provide: { [openCaseLightboxKey as symbol]: () => {} },
+  }
+
+  it('makes the live product the main hero button and keeps Contact beside it', () => {
+    const wrapper = mount(CaseHero, {
+      props: { caseStudy, homepage, liveLink: caseLiveLinks.conciera },
+      global: heroGlobal,
+    })
+
+    const live = wrapper.get(`a[href="${CONCIERA_URL}"]`)
+    expect(live.text()).toContain('Visit Conciera')
+    expect(live.text()).toContain('(opens in a new tab)')
+    expect(live.attributes('target')).toBe('_blank')
+    expect(live.attributes('rel')).toBe('noopener noreferrer')
+    expect(live.classes()).toContain('bg-console-mint')
+
+    const contact = wrapper.get('a[href="/contact"]')
+    expect(contact.text()).toBe('Contact')
+    expect(contact.classes()).not.toContain('bg-console-mint')
+  })
+
+  it('leaves Contact as the main button on a case without a live product', () => {
+    const wrapper = mount(CaseHero, {
+      props: { caseStudy, homepage },
+      global: heroGlobal,
+    })
+
+    expect(wrapper.find('a[target="_blank"]').exists()).toBe(false)
+    expect(wrapper.get('a[href="/contact"]').classes()).toContain('bg-console-mint')
+  })
+
+  it('points from the scripted sandbox to the live demo', () => {
+    const wrapper = mount(CaseDemoSection, {
+      props: { demo: caseDemos.conciera!, liveLink: caseLiveLinks.conciera },
+      global: { stubs: { ConsoleBookingDemo: true, ConsoleRail: { template: '<section><slot /></section>' } } },
+    })
+
+    const live = wrapper.get(`a[href="${CONCIERA_URL}"]`)
+    expect(live.text()).toContain('modestlogic.com')
+    expect(live.attributes('target')).toBe('_blank')
+    expect(wrapper.text()).toContain('This sandbox is scripted.')
+  })
+
+  it('keeps the homepage link, the case link and the sandbox position in step', () => {
+    expect(CONCIERA_URL).toBe('https://modestlogic.com')
+    expect(conciera.live.href).toBe(CONCIERA_URL)
+    expect(caseLiveLinks.conciera?.href).toBe(CONCIERA_URL)
+    // The sandbox follows the Directus section with this anchor.
+    expect(caseDemos.conciera?.afterAnchor).toBe('conversation')
   })
 })
