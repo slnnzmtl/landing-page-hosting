@@ -65,7 +65,7 @@ export const conciera = {
   heading: 'What happens when a patient changes their mind?',
   intro:
     'I’m building Conciera with a team. Patients ask a clinic about services and prices, then book, move or cancel a visit, in chat or on a call. Try changing the requested day before confirming a visit. The chat and clinic diary here use fictional data.',
-  evaluationNote: 'Conciera’s December 2026 evaluation set contains 139 hand-written conversation cases.',
+  evaluationNote: 'Conciera’s December 2026 evaluation set contains 144 hand-written conversation cases.',
   live: {
     label: 'Visit Conciera',
     href: CONCIERA_URL,
@@ -156,8 +156,8 @@ export interface CaseHighlight {
 export const caseHighlights: Record<string, CaseHighlight[]> = {
   conciera: [
     { value: '4', label: 'channels built: web chat, browser calls, phone and WhatsApp' },
-    { value: '139', label: 'hand-written conversations in the evaluation set' },
-    { value: '1', label: 'clinic ran the earlier version' },
+    { value: '144', label: 'hand-written conversations in the evaluation set' },
+    { value: '13,170', label: 'automated tests, 2,227 on hard safety' },
   ],
 }
 

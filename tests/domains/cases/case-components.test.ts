@@ -282,7 +282,7 @@ describe('case live product link', () => {
 
     expect(wrapper.find('a[href="/contact"]').exists()).toBe(false)
     expect(wrapper.get('a[href="#architecture"]').text()).toBe('See the architecture')
-    expect(wrapper.findAll('dl dd').map(item => item.text())).toEqual(['4', '139', '1'])
+    expect(wrapper.findAll('dl dd').map(item => item.text())).toEqual(['4', '144', '13,170'])
   })
 })
 
