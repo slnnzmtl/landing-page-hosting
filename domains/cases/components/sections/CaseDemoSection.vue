@@ -20,8 +20,8 @@ const { linkFocus, outboundAttrs } = useHomepageUi()
     <p :class="[caseReadingWidth, caseBodyText]">
       {{ demo.intro }}
     </p>
-    <figure class="m-0 flex max-w-[720px] flex-col gap-3">
-      <ConsoleBookingDemo />
+    <figure class="m-0 flex max-w-[820px] flex-col gap-3">
+      <ConsoleBookingDemo show-log />
       <figcaption class="console-label">
         {{ demo.caption }}
       </figcaption>

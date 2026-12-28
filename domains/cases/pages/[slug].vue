@@ -5,7 +5,9 @@ import ConsolePage from '~/components/console/ConsolePage.vue'
 import MediaLightbox from '~/components/media/MediaLightbox.vue'
 import CaseSectionRenderer from '../components/sections/CaseSectionRenderer.vue'
 import CaseDemoSection from '../components/sections/CaseDemoSection.vue'
-import { caseDemos, caseLiveLinks } from '~/data/console-homepage'
+import CaseArchitectureSection from '../components/sections/CaseArchitectureSection.vue'
+import { caseHeroLinks, caseHighlights, caseLiveLinks } from '~/data/console-homepage'
+import { caseBlocks } from '../utils/case-blocks'
 import { caseDetailSeo } from '../utils/case-seo'
 import {
   openCaseLightboxKey,
@@ -29,7 +31,7 @@ if (!caseStudy) {
   })
 }
 
-const demo = caseDemos[slug]
+const blocks = caseBlocks(slug, caseStudy.sections)
 const liveLink = caseLiveLinks[slug]
 /** The live product leads the "Related" links, ahead of the ones from Directus. */
 const relatedLinks = liveLink
@@ -68,17 +70,26 @@ provide(openCaseLightboxKey, openLightbox)
       :case-study="caseStudy"
       :homepage="home"
       :live-link="liveLink"
+      :secondary-link="caseHeroLinks[slug]"
+      :highlights="caseHighlights[slug]"
     />
 
     <template
-      v-for="section in caseStudy.sections"
-      :key="section.id"
+      v-for="block in blocks"
+      :key="block.anchor"
     >
-      <CaseSectionRenderer :section="section" />
       <CaseDemoSection
-        v-if="demo?.afterAnchor === section.anchor"
-        :demo="demo"
+        v-if="block.kind === 'demo'"
+        :demo="block.demo"
         :live-link="liveLink"
+      />
+      <CaseArchitectureSection
+        v-else-if="block.kind === 'architecture'"
+        :architecture="block.architecture"
+      />
+      <CaseSectionRenderer
+        v-else
+        :section="block.section"
       />
     </template>
 
