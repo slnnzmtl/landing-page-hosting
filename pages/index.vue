@@ -131,7 +131,7 @@ const phoneTools = [
         <article class="flex flex-col gap-7 px-5 pb-0 pt-11 md:px-8 md:py-14">
           <div class="flex flex-col gap-2.5">
             <p class="console-label m-0">
-              <span class="md:hidden"><span class="text-console-mint">01</span> / Conciera · in progress with a team</span>
+              <span class="md:hidden"><span class="text-console-mint">01</span> / Conciera · in development with a team</span>
               <span class="hidden md:inline">{{ conciera.kicker }}</span>
             </p>
             <h2 :class="h2" class="max-w-[18em]">
