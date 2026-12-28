@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { CONTACT_PATH } from '~/data/console-homepage'
+import { computed, inject } from 'vue'
+import { CONTACT_PATH, type CaseLiveLink } from '~/data/console-homepage'
 import AppBackLink from '~/components/AppBackLink.vue'
 import type { CaseStudy } from '../data/types'
 import type { HomepageContent } from '~/data/homepage'
@@ -11,16 +12,19 @@ import { openCaseLightboxKey } from '../utils/lightbox'
 import {
   caseLeadText,
   casePrimaryCta,
+  caseSecondaryCta,
 } from '../utils/case-ui'
 import { useHomepageUi } from '~/composables/useHomepageUi'
 
 const props = defineProps<{
   caseStudy: CaseStudy
   homepage: HomepageContent
+  /** The live product. When set, it is the main button and Contact steps back. */
+  liveLink?: CaseLiveLink
 }>()
 
 const openLightbox = inject(openCaseLightboxKey)
-const { linkFocus } = useHomepageUi()
+const { linkFocus, outboundAttrs } = useHomepageUi()
 
 const backLabel = computed(() => props.homepage.featuredWorkHeading)
 
@@ -64,10 +68,31 @@ function openHero() {
         />
 
         <div class="flex flex-wrap items-center gap-3">
+          <a
+            v-if="liveLink"
+            :href="liveLink.href"
+            v-bind="outboundAttrs(liveLink.href)"
+            :class="[casePrimaryCta, linkFocus, 'gap-2']"
+          >
+            {{ liveLink.label }}
+            <svg
+              aria-hidden="true"
+              width="14"
+              height="14"
+              viewBox="0 0 14 14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="flex-none"
+            ><path d="M5 3h6v6M11 3 3.5 10.5" /></svg>
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
           <NuxtLink
             v-if="contactNav"
             :to="CONTACT_PATH"
-            :class="[casePrimaryCta, linkFocus]"
+            :class="[liveLink ? caseSecondaryCta : casePrimaryCta, linkFocus]"
           >
             {{ contactNav.label }}
           </NuxtLink>

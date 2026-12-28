@@ -131,7 +131,7 @@ const phoneTools = [
         <article class="flex flex-col gap-7 px-5 pb-0 pt-11 md:px-8 md:py-14">
           <div class="flex flex-col gap-2.5">
             <p class="console-label m-0">
-              <span class="md:hidden"><span class="text-console-mint">01</span> / Conciera · in progress with a team</span>
+              <span class="md:hidden"><span class="text-console-mint">01</span> / Conciera · in development with a team</span>
               <span class="hidden md:inline">{{ conciera.kicker }}</span>
             </p>
             <h2 :class="h2" class="max-w-[18em]">
@@ -148,6 +148,20 @@ const phoneTools = [
             </figcaption>
           </figure>
           <p class="m-0 flex flex-wrap items-baseline gap-x-7 gap-y-2 text-[15px]">
+            <AppLink :href="conciera.live.href" :class="link" class="inline-flex items-center gap-1.5">
+              {{ conciera.live.label }}<span class="sr-only"> (opens in a new tab)</span><svg
+                aria-hidden="true"
+                width="13"
+                height="13"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="flex-none"
+              ><path d="M5 3h6v6M11 3 3.5 10.5" /></svg>
+            </AppLink>
             <AppLink :href="conciera.ownCaseStudy.href" :class="link">
               {{ conciera.ownCaseStudy.label }}
             </AppLink>

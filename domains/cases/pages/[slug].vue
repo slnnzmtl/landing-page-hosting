@@ -5,7 +5,7 @@ import ConsolePage from '~/components/console/ConsolePage.vue'
 import MediaLightbox from '~/components/media/MediaLightbox.vue'
 import CaseSectionRenderer from '../components/sections/CaseSectionRenderer.vue'
 import CaseDemoSection from '../components/sections/CaseDemoSection.vue'
-import { caseDemos } from '~/data/console-homepage'
+import { caseDemos, caseLiveLinks } from '~/data/console-homepage'
 import { caseDetailSeo } from '../utils/case-seo'
 import {
   openCaseLightboxKey,
@@ -30,6 +30,11 @@ if (!caseStudy) {
 }
 
 const demo = caseDemos[slug]
+const liveLink = caseLiveLinks[slug]
+/** The live product leads the "Related" links, ahead of the ones from Directus. */
+const relatedLinks = liveLink
+  ? [{ label: liveLink.label, href: liveLink.href }, ...caseStudy.evidenceLinks]
+  : caseStudy.evidenceLinks
 
 const home = portfolio.homepage
 const siteUrl = resolveSiteUrl(useRuntimeConfig().public.siteUrl as string)
@@ -62,6 +67,7 @@ provide(openCaseLightboxKey, openLightbox)
     <CaseHero
       :case-study="caseStudy"
       :homepage="home"
+      :live-link="liveLink"
     />
 
     <template
@@ -72,13 +78,14 @@ provide(openCaseLightboxKey, openLightbox)
       <CaseDemoSection
         v-if="demo?.afterAnchor === section.anchor"
         :demo="demo"
+        :live-link="liveLink"
       />
     </template>
 
     <CaseClaims
       :heading="home.proofHeading"
       :claims="caseStudy.claims"
-      :links="caseStudy.evidenceLinks"
+      :links="relatedLinks"
       :stack-tags="caseStudy.stackTags"
     />
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, inject } from 'vue'
 import { MessageSquare, Mic, PanelBottom, type LucideIcon } from 'lucide-vue-next'
 import type { CaseImage, CaseSection, CaseSectionItem } from '../../data/types'
 import CaseSectionFrame from './CaseSectionFrame.vue'
@@ -27,6 +28,9 @@ function itemIcon(item: CaseSectionItem): LucideIcon | null {
   return null
 }
 
+/** Four steps read better as two rows of two than as three and a leftover. */
+const twoUp = computed(() => props.section.items.length === 4)
+
 function itemKey(item: CaseSectionItem, index: number) {
   return item.title || item.label || index
 }
@@ -42,12 +46,14 @@ function itemKey(item: CaseSectionItem, index: number) {
 
     <ol
       v-if="section.items.length"
-      class="grid gap-7 sm:grid-cols-3 sm:gap-3"
+      class="grid gap-7"
+      :class="twoUp ? 'sm:grid-cols-2 sm:gap-x-3 sm:gap-y-8' : 'sm:grid-cols-3 sm:gap-3'"
     >
       <li
         v-for="(item, index) in section.items"
         :key="itemKey(item, index)"
-        class="relative py-1 sm:border-l sm:border-console-rule sm:pl-3 sm:first:border-l-0 sm:first:pl-0"
+        class="relative py-1 sm:border-l sm:border-console-rule sm:pl-3"
+        :class="twoUp ? 'sm:odd:border-l-0 sm:odd:pl-0' : 'sm:first:border-l-0 sm:first:pl-0'"
       >
         <span
           class="mb-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary"

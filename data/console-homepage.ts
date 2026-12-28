@@ -14,11 +14,13 @@ export const GITHUB_URL = 'https://github.com/slnnzmtl'
 export const EXPERIENCE_PATH = '/experience'
 export const PRODUCTS_PATH = '/products'
 export const CONTACT_PATH = '/contact'
+/** Conciera's production site, with the live chat and voice demo. */
+export const CONCIERA_URL = 'https://modestlogic.com'
 
 export const consoleSeo = {
   title: 'Daniel Kazansky | Senior Product Engineer · SaaS & AI',
   description:
-    'I build SaaS features and AI assistants. Senior product engineer: credentials at Upwork, merchant onboarding at Subbly, and Conciera, a multi-channel front desk for clinics.',
+    'I build SaaS features and AI assistants. Senior product engineer: credentials at Upwork, merchant onboarding at Subbly, and Conciera, an AI receptionist for clinics.',
 }
 
 export const consoleOgImage = {
@@ -34,7 +36,7 @@ export const consoleHero = {
   descriptor: 'SaaS · Conversational AI',
   headline: 'I build SaaS features and AI assistants.',
   intro:
-    'I’ve shipped marketplace features at Upwork and AI-powered onboarding at Subbly. Today, I’m building Conciera, an AI front desk for clinics.',
+    'I’ve shipped marketplace features at Upwork and AI-powered onboarding at Subbly. Today, I’m building Conciera, an AI receptionist for clinics.',
   availability: 'Available for part-time work',
   portraitAlt: 'Daniel Kazansky',
   primary: { label: 'Discuss a project', href: CONTACT_PATH },
@@ -57,11 +59,15 @@ export const employers: Employer[] = [
 ]
 
 export const conciera = {
-  kicker: 'Conciera · multi-channel front desk for clinics · in progress with a team',
+  kicker: 'Conciera · AI receptionist for clinics · in development with a team',
   heading: 'What happens when a patient changes their mind?',
   intro:
-    'I’m building Conciera with a team: one front desk for phone, WhatsApp, web chat and browser calls. Try changing the requested day before confirming a visit. The chat and clinic diary use fictional data.',
+    'I’m building Conciera with a team. Patients ask a clinic about services and prices, then book, move or cancel a visit, in chat or on a call. Try changing the requested day before confirming a visit. The chat and clinic diary here use fictional data.',
   evaluationNote: 'Conciera’s December 2026 evaluation set contains 139 hand-written conversation cases.',
+  live: {
+    label: 'Visit Conciera',
+    href: CONCIERA_URL,
+  },
   ownCaseStudy: {
     label: 'Read the Conciera case study',
     href: '/projects/conciera',
@@ -105,11 +111,30 @@ export interface CaseDemo {
 export const caseDemos: Record<string, CaseDemo> = {
   conciera: {
     anchor: 'demo',
-    afterAnchor: 'how-it-works',
+    afterAnchor: 'conversation',
     label: 'Demo',
     heading: 'Try the booking sandbox',
     intro: 'Ask for one day, then change your mind before you confirm. The chat and clinic diary use fictional data.',
     caption: consoleHero.demoCaption,
+  },
+}
+
+/** The live product behind a Directus case page: the hero button, the note under the sandbox and a "Related" link. */
+export interface CaseLiveLink {
+  label: string
+  href: string
+  /** Shown under the sandbox, before the link. */
+  demoNote: string
+  /** Link text that ends the note. */
+  demoLinkLabel: string
+}
+
+export const caseLiveLinks: Record<string, CaseLiveLink> = {
+  conciera: {
+    label: conciera.live.label,
+    href: CONCIERA_URL,
+    demoNote: 'This sandbox is scripted. The real receptionist takes bookings for a fictional clinic, in chat or by voice, at',
+    demoLinkLabel: 'modestlogic.com',
   },
 }
 
