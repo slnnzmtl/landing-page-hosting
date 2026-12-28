@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
-import { CONTACT_PATH, type CaseHighlight, type CaseLiveLink } from '~/data/console-homepage'
+import { CONTACT_PATH } from '~/data/console-homepage'
+import type { CaseHeroExtras, CaseHighlight, CaseLiveLink } from '~/data/case-extras'
 import AppBackLink from '~/components/AppBackLink.vue'
 import type { CaseStudy } from '../data/types'
 import type { HomepageContent } from '~/data/homepage'
@@ -8,6 +9,7 @@ import { consoleUi } from '~/utils/console-ui'
 import CaseParagraphs from './CaseParagraphs.vue'
 import CaseMedia from './CaseMedia.vue'
 import CaseFacts from './CaseFacts.vue'
+import CaseHeroPreview from './CaseHeroPreview.vue'
 import { openCaseLightboxKey } from '../utils/lightbox'
 import {
   caseLeadText,
@@ -21,8 +23,8 @@ const props = defineProps<{
   homepage: HomepageContent
   /** The live product. When set, it is the main button and Contact steps back. */
   liveLink?: CaseLiveLink
-  /** An in-page link shown as the second button, in place of Contact. */
-  secondaryLink?: { label: string, href: string }
+  /** A status line, a looping preview and a second in-page button, for cases that have them. */
+  extras?: CaseHeroExtras
   /** Figures shown under the hero. */
   highlights?: CaseHighlight[]
 }>()
@@ -36,8 +38,11 @@ const contactNav = computed(() =>
   props.homepage.navItems.find(item => /contact/i.test(item.href) || /contact/i.test(item.label)),
 )
 
+const secondaryLink = computed(() => props.extras?.link)
+
+/** A status line already says where the product stands, so the Role and Stage row is dropped. */
 const hasFacts = computed(() =>
-  Boolean(props.caseStudy.role?.trim() || props.caseStudy.stageLabel),
+  !props.extras?.status && Boolean(props.caseStudy.role?.trim() || props.caseStudy.stageLabel),
 )
 
 function openHero() {
@@ -55,12 +60,22 @@ function openHero() {
     <div class="grid min-w-0 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.8fr)] lg:items-center lg:gap-12">
       <div class="min-w-0 space-y-5">
         <div class="space-y-4">
-          <p
-            v-if="caseStudy.engagementLabel"
-            :class="consoleUi.labelMint"
-          >
-            {{ caseStudy.engagementLabel }}
-          </p>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p
+              v-if="caseStudy.engagementLabel"
+              :class="consoleUi.labelMint"
+            >
+              {{ caseStudy.engagementLabel }}
+            </p>
+            <p
+              v-if="extras?.status"
+              data-test="case-status"
+              class="m-0 inline-flex items-center gap-2 rounded-full border border-console-rule px-2.5 py-1 font-geist-mono text-xs text-console-soft"
+            >
+              <span class="size-1.5 flex-none rounded-full bg-console-mint" aria-hidden="true" />
+              {{ extras.status }}
+            </p>
+          </div>
           <h1 :class="consoleUi.h1">
             {{ caseStudy.name }}
           </h1>
@@ -118,23 +133,33 @@ function openHero() {
         class-name="w-full"
         @open="openHero"
       />
+      <CaseHeroPreview v-else-if="extras?.preview" />
     </div>
 
     <dl
       v-if="highlights?.length"
-      class="m-0 grid gap-x-8 gap-y-5 border-t border-console-line pt-6 sm:grid-cols-3"
+      class="m-0 grid gap-x-8 gap-y-6 border-t border-console-line pt-6 sm:grid-cols-3"
     >
       <div
         v-for="item in highlights"
         :key="item.label"
-        class="flex items-center gap-3.5"
+        class="flex flex-col gap-1.5"
       >
-        <dd class="order-1 m-0 flex-none text-[40px] font-semibold leading-none tracking-[-0.04em] text-console-mint md:text-[44px]">
+        <dd
+          data-test="case-figure"
+          class="order-1 m-0 text-[38px] font-semibold leading-none tracking-[-0.04em] text-console-mint md:text-[44px]"
+        >
           {{ item.value }}
         </dd>
-        <dt class="order-2 max-w-[18em] text-[15px] leading-snug text-console-soft">
+        <dt class="order-2 text-[15px] font-medium leading-snug text-console-text">
           {{ item.label }}
         </dt>
+        <dd
+          v-if="item.detail"
+          class="order-3 m-0 text-[13px] leading-snug text-console-muted"
+        >
+          {{ item.detail }}
+        </dd>
       </div>
     </dl>
 

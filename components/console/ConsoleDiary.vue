@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { diaryFor, slotNote, type BookingState, type SlotKind } from '~/utils/booking-demo'
 
-/** The clinic diary columns shown inside the booking demo. */
+/** The appointment calendar columns shown inside the booking demo. */
 const props = defineProps<{ state: BookingState }>()
 
 const diary = computed(() => diaryFor(props.state))
@@ -12,9 +12,10 @@ const slotClass: Record<SlotKind, string> = {
   requested: 'border border-dashed border-console-mint text-console-mint-pale',
   selected: 'border border-dashed border-console-mint text-console-mint-pale',
   booked: 'border border-console-mint bg-console-mint text-console-mint-ink font-semibold',
+  unknown: 'border border-dashed border-[#b5594a] text-[#ff9f8c]',
 }
 
-/** Briefly outline the slots that just changed, so the visitor sees the diary react. */
+/** Briefly outline the slots that just changed, so the visitor sees the calendar react. */
 const changed = ref(new Set<string>())
 let clearTimer: ReturnType<typeof setTimeout> | undefined
 
