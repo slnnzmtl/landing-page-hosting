@@ -8,8 +8,11 @@ withDefaults(defineProps<{
   section: Pick<CaseSection, 'anchor' | 'eyebrow' | 'heading'>
   /** Constrain header to reading width (default) or full rail. */
   headerWide?: boolean
+  /** Put the label above the heading and let the content use the full width. For interactive blocks. */
+  wide?: boolean
 }>(), {
   headerWide: false,
+  wide: false,
 })
 </script>
 
@@ -18,12 +21,13 @@ withDefaults(defineProps<{
     :section-id="section.anchor"
     :label="section.eyebrow || ''"
     :aria-labelledby="`${section.anchor}-heading`"
+    :stacked="wide"
     :rail-class="section.eyebrow ? undefined : 'hidden md:block'"
-    :content-class="`${consoleUi.pane} space-y-6 md:space-y-8`"
+    :content-class="`${wide ? consoleUi.paneStacked : consoleUi.pane} space-y-6 md:space-y-8`"
   >
     <h2
       :id="`${section.anchor}-heading`"
-      :class="[consoleUi.h2, headerWide ? 'w-full' : caseReadingWidth]"
+      :class="[consoleUi.h2, headerWide || wide ? 'w-full' : caseReadingWidth]"
     >
       {{ section.heading }}
     </h2>

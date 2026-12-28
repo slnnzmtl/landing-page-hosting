@@ -16,12 +16,15 @@ const { linkFocus, outboundAttrs } = useHomepageUi()
 </script>
 
 <template>
-  <CaseSectionFrame :section="{ anchor: demo.anchor, eyebrow: demo.label, heading: demo.heading }">
+  <CaseSectionFrame
+    :section="{ anchor: demo.anchor, eyebrow: demo.label, heading: demo.heading }"
+    wide
+  >
     <p :class="[caseReadingWidth, caseBodyText]">
       {{ demo.intro }}
     </p>
-    <figure class="m-0 flex max-w-[820px] flex-col gap-3">
-      <ConsoleBookingDemo show-log />
+    <figure class="m-0 flex max-w-[1000px] flex-col gap-3">
+      <ConsoleBookingDemo show-log show-scenarios />
       <figcaption class="console-label">
         {{ demo.caption }}
       </figcaption>

@@ -6,7 +6,10 @@ import MediaLightbox from '~/components/media/MediaLightbox.vue'
 import CaseSectionRenderer from '../components/sections/CaseSectionRenderer.vue'
 import CaseDemoSection from '../components/sections/CaseDemoSection.vue'
 import CaseArchitectureSection from '../components/sections/CaseArchitectureSection.vue'
-import { caseHeroLinks, caseHighlights, caseLiveLinks } from '~/data/console-homepage'
+import CaseChallengesSection from '../components/sections/CaseChallengesSection.vue'
+import CaseEvaluationSection from '../components/sections/CaseEvaluationSection.vue'
+import CaseWalkthroughSection from '../components/sections/CaseWalkthroughSection.vue'
+import { caseHeroes, caseHighlights, caseLiveLinks } from '~/data/case-extras'
 import { caseBlocks } from '../utils/case-blocks'
 import { caseDetailSeo } from '../utils/case-seo'
 import {
@@ -70,7 +73,7 @@ provide(openCaseLightboxKey, openLightbox)
       :case-study="caseStudy"
       :homepage="home"
       :live-link="liveLink"
-      :secondary-link="caseHeroLinks[slug]"
+      :extras="caseHeroes[slug]"
       :highlights="caseHighlights[slug]"
     />
 
@@ -86,6 +89,18 @@ provide(openCaseLightboxKey, openLightbox)
       <CaseArchitectureSection
         v-else-if="block.kind === 'architecture'"
         :architecture="block.architecture"
+      />
+      <CaseChallengesSection
+        v-else-if="block.kind === 'challenges'"
+        :challenges="block.challenges"
+      />
+      <CaseEvaluationSection
+        v-else-if="block.kind === 'evaluation'"
+        :evaluation="block.evaluation"
+      />
+      <CaseWalkthroughSection
+        v-else-if="block.kind === 'walkthrough'"
+        :walkthrough="block.walkthrough"
       />
       <CaseSectionRenderer
         v-else

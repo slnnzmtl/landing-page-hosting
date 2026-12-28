@@ -7,6 +7,12 @@
  * Upwork specifics) are deliberately absent. Reviews live in data/reviews.ts.
  */
 
+import { CONCIERA_URL } from './conciera-case'
+
+/** Per-case coded blocks live in data/case-extras.ts. They are re-exported here for older imports. */
+export * from './case-extras'
+export { CONCIERA_DEMO_URL, CONCIERA_URL } from './conciera-case'
+
 export const CONTACT_EMAIL = 'kazanskydaniel@gmail.com'
 export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}?subject=Project%20inquiry`
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/daniel-kazansky/'
@@ -14,10 +20,6 @@ export const GITHUB_URL = 'https://github.com/slnnzmtl'
 export const EXPERIENCE_PATH = '/experience'
 export const PRODUCTS_PATH = '/products'
 export const CONTACT_PATH = '/contact'
-/** Conciera's production site, with the live chat and voice demo. */
-export const CONCIERA_URL = 'https://modestlogic.com'
-/** The chat and voice demo on Conciera's site. */
-export const CONCIERA_DEMO_URL = `${CONCIERA_URL}/#demo`
 
 export const consoleSeo = {
   title: 'Daniel Kazansky | Senior Product Engineer · SaaS & AI',
@@ -43,7 +45,7 @@ export const consoleHero = {
   portraitAlt: 'Daniel Kazansky',
   primary: { label: 'Discuss a project', href: CONTACT_PATH },
   secondary: { label: 'See selected work', href: '#work' },
-  demoCaption: 'Try changing the day. When you confirm, watch the diary update.',
+  demoCaption: 'Try changing the day. When you confirm, watch the calendar update.',
 }
 
 export interface Employer {
@@ -69,7 +71,7 @@ export const conciera = {
   kicker: 'Conciera · AI receptionist for clinics · in development with a team',
   heading: 'What happens when a patient changes their mind?',
   intro:
-    'I’m building Conciera with a team. Patients ask a clinic about services and prices, then book, move or cancel a visit, in chat or on a call. Try changing the requested day before confirming a visit. The chat and clinic diary here use fictional data.',
+    'I’m building Conciera with a team. Patients ask a clinic about services and prices, then book, move or cancel a visit, in chat or on a call. Try changing the requested day before confirming a visit. The chat and appointment calendar here use fictional data.',
   evaluationNote: 'Conciera’s December 2026 evaluation set contains 144 hand-written conversation cases.',
   live: {
     label: 'Visit Conciera',
@@ -103,216 +105,6 @@ export const conciera = {
     label: 'Read the earlier clinic case study',
     href: '/projects/ai-appointment-crm-automation',
   },
-}
-
-/**
- * Where a coded block sits among a case page's Directus sections: `first` is
- * right under the hero, otherwise before the section with this anchor. A block
- * whose anchor is missing goes to the end, so it never drops off the page.
- */
-export type CaseBlockPlace = 'first' | { before: string }
-
-/** Live sandbox shown inside a Directus case page. */
-export interface CaseDemo {
-  anchor: string
-  place: CaseBlockPlace
-  label: string
-  heading: string
-  intro: string
-  caption: string
-}
-
-export const caseDemos: Record<string, CaseDemo> = {
-  conciera: {
-    anchor: 'demo',
-    place: 'first',
-    label: 'Demo',
-    heading: 'Try to trip up the booking',
-    intro: 'Ask for one day, change your mind, then confirm twice. The log underneath shows what the booking rules decide at each step. The chat, the diary and the log are scripted and use fictional data.',
-    caption: 'Nothing reaches the diary until the patient says yes to one exact visit.',
-  },
-}
-
-/** The live product behind a Directus case page: the hero button, the note under the sandbox and a "Related" link. */
-export interface CaseLiveLink {
-  label: string
-  href: string
-  /** Shown under the sandbox, before the link. */
-  demoNote: string
-  /** Link text that ends the note. */
-  demoLinkLabel: string
-}
-
-export const caseLiveLinks: Record<string, CaseLiveLink> = {
-  conciera: {
-    label: 'Try the live demo',
-    href: CONCIERA_DEMO_URL,
-    demoNote: 'This sandbox is scripted. The real receptionist takes bookings for a fictional clinic, in chat or by voice, at',
-    demoLinkLabel: 'modestlogic.com',
-  },
-}
-
-/** Figures under a case hero. Each one is already stated elsewhere on the page or on the product's site. */
-export interface CaseHighlight {
-  value: string
-  label: string
-}
-
-export const caseHighlights: Record<string, CaseHighlight[]> = {
-  conciera: [
-    { value: '4', label: 'channels built: web chat, browser calls, phone and WhatsApp' },
-    { value: '144', label: 'hand-written conversations in the evaluation set' },
-    { value: '13,170', label: 'automated tests, 2,227 on hard safety' },
-  ],
-}
-
-/** One box of a case's architecture diagram. */
-export interface ArchitecturePart {
-  id: string
-  title: string
-  /** Short line shown inside the box. */
-  note: string
-  /** What the part is responsible for. */
-  role: string
-  /** What it is built to withstand. */
-  guards: string[]
-}
-
-export interface ArchitectureLayer {
-  id: string
-  label: string
-  /** What passes from this layer to the next one, shown on the connector. */
-  handsOver?: string
-  parts: ArchitecturePart[]
-}
-
-/** A diagram of how a product is put together, shown inside a Directus case page. */
-export interface CaseArchitecture {
-  anchor: string
-  place: CaseBlockPlace
-  label: string
-  heading: string
-  intro: string
-  /** The part open when the page loads. */
-  initial: string
-  layers: ArchitectureLayer[]
-  caption: string
-}
-
-export const caseArchitectures: Record<string, CaseArchitecture> = {
-  conciera: {
-    anchor: 'architecture',
-    place: { before: 'design-decisions' },
-    label: 'Architecture',
-    heading: 'The model talks. Rules write.',
-    intro: 'Every channel feeds one conversation engine. The language model can read the clinic’s data and reply, and it has no way to change the diary. A separate layer of booking rules decides what is saved. Pick a part to see what it does.',
-    initial: 'rules',
-    layers: [
-      {
-        id: 'channels',
-        label: 'Channels',
-        handsOver: 'One conversation, whatever the channel',
-        parts: [
-          {
-            id: 'chat',
-            title: 'Web chat',
-            note: 'Offered in pilots',
-            role: 'Text chat on the clinic’s site. The patient can type a yes or tap Confirm.',
-            guards: ['Repeated taps on Confirm', 'A question typed in answer to “Shall I book it?”'],
-          },
-          {
-            id: 'browser-call',
-            title: 'Browser call',
-            note: 'WebRTC · offered in pilots',
-            role: 'A voice call from the browser. The patient speaks as they would on the phone.',
-            guards: ['A spoken yes before the visit has been read back in full'],
-          },
-          {
-            id: 'phone',
-            title: 'Phone',
-            note: 'SIP · built, not offered yet',
-            role: 'Ordinary phone calls, on the same engine and the same checks as a browser call.',
-            guards: ['A spoken yes before the visit has been read back in full'],
-          },
-          {
-            id: 'whatsapp',
-            title: 'WhatsApp',
-            note: 'Built, not offered yet',
-            role: 'Messages on WhatsApp, on the same engine and the same checks as web chat.',
-            guards: ['Repeated confirmations'],
-          },
-        ],
-      },
-      {
-        id: 'conversation',
-        label: 'Conversation',
-        handsOver: 'A proposed visit, never a booking',
-        parts: [
-          {
-            id: 'model',
-            title: 'Language model',
-            note: 'Reads and replies',
-            role: 'Works out what the patient means, looks things up and answers. It has no tool that creates, changes or cancels an appointment.',
-            guards: ['Booking references it invents are rejected', 'Instructions hidden in a message are treated as text', 'Typed phone numbers are kept out of the model'],
-          },
-          {
-            id: 'lookups',
-            title: 'Read-only lookups',
-            note: 'Services, prices, free times',
-            role: 'The clinic’s service list, with prices and durations, and the free times in its diary. The model reads these and cannot change them.',
-            guards: ['A price or duration the model would otherwise guess'],
-          },
-          {
-            id: 'policy',
-            title: 'Clinic settings',
-            note: 'Clinicians, sites, hours',
-            role: 'Each clinic sets whether patients choose their clinician, which of its sites they can visit and the working hours of each.',
-            guards: ['An offer the clinic doesn’t allow'],
-          },
-        ],
-      },
-      {
-        id: 'rules',
-        label: 'Booking rules',
-        handsOver: 'One write, after a fresh check',
-        parts: [
-          {
-            id: 'rules',
-            title: 'Confirmation and checks',
-            note: 'Fixed rules, in code',
-            role: 'Ties each yes to one exact appointment, checks that the time is still free, and only then lets the visit through.',
-            guards: ['A confirmation older than ten minutes', 'A detail changed after the patient said yes', 'A second tap on Confirm', 'A result that never came back'],
-          },
-        ],
-      },
-      {
-        id: 'clinic',
-        label: 'The clinic',
-        parts: [
-          {
-            id: 'diary',
-            title: 'Clinic’s booking system',
-            note: 'Stays the source of truth',
-            role: 'The visit is saved once, in the system the clinic already uses. A pilot connects to one booking system at a time, with the vendor’s permission.',
-            guards: ['No answer from the system: the patient isn’t told they are booked'],
-          },
-          {
-            id: 'staff',
-            title: 'Clinic team',
-            note: 'Journal, transcripts, hand-off',
-            role: 'A journal of the calls and conversations Conciera handled, a transcript of each call, and a hand-off when the patient needs a person.',
-            guards: ['A request that needs a person, not a booking'],
-          },
-        ],
-      },
-    ],
-    caption: 'A simplified view. It shows responsibilities, not services or vendors.',
-  },
-}
-
-/** A second hero button on a case page, next to the live product. */
-export const caseHeroLinks: Record<string, { label: string, href: string }> = {
-  conciera: { label: 'See the architecture', href: '#architecture' },
 }
 
 export const subbly = {
