@@ -5,19 +5,44 @@ import {
   FRIDAY_TIMES,
   askFriday,
   bookedCount,
+  bookedLabel,
+  confirmAgain,
   confirmFriday,
   confirmThursday,
+  eventsFor,
   initialBooking,
+  isBooked,
   messagesFor,
   pickTime,
+  type BookingEventKind,
   type BookingState,
 } from '~/utils/booking-demo'
+
+const props = withDefaults(defineProps<{
+  /** Show what the booking rules decide at each step, under the chat and the diary. */
+  showLog?: boolean
+}>(), {
+  showLog: false,
+})
 
 const state = ref<BookingState>({ ...initialBooking })
 
 const messages = computed(() => messagesFor(state.value))
 const count = computed(() => bookedCount(state.value))
-const isDone = computed(() => state.value.step === 'friday' || state.value.step === 'thursday')
+const isDone = computed(() => isBooked(state.value))
+const resultLine = computed(() => {
+  const line = `${bookedLabel(state.value)} · one visit in the diary`
+  return state.value.repeats ? `${line}, after ${state.value.repeats + 1} confirms` : line
+})
+const events = computed(() => props.showLog ? eventsFor(state.value) : [])
+
+const eventTag: Record<BookingEventKind, { label: string, class: string }> = {
+  read: { label: 'read', class: 'border-console-rule text-console-muted' },
+  pending: { label: 'pending', class: 'border-console-strong text-console-soft' },
+  cancelled: { label: 'cancelled', class: 'border-console-strong text-console-soft' },
+  write: { label: 'write', class: 'border-console-mint bg-console-mint-deep text-console-mint-pale' },
+  ignored: { label: 'ignored', class: 'border-console-strong text-console-soft' },
+}
 
 const solid = 'min-h-11 rounded-[10px] bg-console-mint px-3.5 font-semibold text-console-mint-ink'
 const ghost = 'min-h-11 rounded-[10px] border border-console-strong px-3.5 font-medium text-console-text hover:border-console-mint'
@@ -108,15 +133,24 @@ function reset() {
               Pick a time. Nothing is booked until you confirm.
             </p>
           </template>
-          <button
-            v-if="isDone"
-            type="button"
-            class="self-start"
-            :class="ghost"
-            @click="reset"
-          >
-            Reset demo
-          </button>
+          <template v-if="isDone">
+            <p class="m-0 text-[13px] text-console-soft">
+              {{ resultLine }}
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-if="!state.repeats"
+                type="button"
+                :class="solid"
+                @click="state = confirmAgain(state)"
+              >
+                Tap confirm again
+              </button>
+              <button type="button" :class="ghost" @click="reset">
+                Try another path
+              </button>
+            </div>
+          </template>
         </div>
       </div>
 
@@ -130,6 +164,33 @@ function reset() {
           <span class="font-geist-mono font-medium text-console-mint" aria-live="polite">{{ count }}</span>
         </div>
       </div>
+    </div>
+
+    <!-- What the booking rules decide at each step. Scripted, like the chat above. -->
+    <div v-if="showLog" class="border-t border-console-edge px-[18px] py-3.5">
+      <div class="flex flex-wrap justify-between gap-x-4 gap-y-1 font-geist-mono text-[11px] uppercase tracking-[0.06em] text-console-muted">
+        <span>Under the hood · booking rules</span>
+        <span>Scripted simulation</span>
+      </div>
+      <ol
+        role="log"
+        aria-label="What the booking rules decided"
+        class="m-0 mt-2.5 flex list-none flex-col p-0"
+      >
+        <li
+          v-for="(event, index) in events"
+          :key="index"
+          class="console-msg grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-2 gap-y-0.5 border-t border-console-line py-2 first:border-t-0 sm:grid-cols-[1.5rem_minmax(0,0.8fr)_minmax(0,1.4fr)_auto] sm:items-baseline sm:gap-x-3"
+        >
+          <span class="font-geist-mono text-xs text-console-muted">{{ String(index + 1).padStart(2, '0') }}</span>
+          <span class="font-medium">{{ event.trigger }}</span>
+          <span class="col-start-2 text-[13px] text-console-soft sm:col-start-auto">{{ event.decision }}</span>
+          <span
+            class="col-start-2 justify-self-start rounded border px-1.5 py-px font-geist-mono text-[11px] sm:col-start-auto sm:justify-self-end"
+            :class="eventTag[event.kind].class"
+          >{{ eventTag[event.kind].label }}</span>
+        </li>
+      </ol>
     </div>
   </div>
 </template>

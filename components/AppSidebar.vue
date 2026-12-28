@@ -3,7 +3,8 @@ import { nextTick, ref, watch } from 'vue'
 import { useHomepageUi } from '~/composables/useHomepageUi'
 import { isNavItemActive, parseAppLink, splitSiteNav } from '~/utils/app-link'
 import { scrollHomeToTop, scrollToAnchor } from '~/utils/silent-hash'
-import { caseDemos, consoleHero } from '~/data/console-homepage'
+import { consoleHero } from '~/data/console-homepage'
+import { caseBlocks } from '~/domains/cases/utils/case-blocks'
 import { experienceRolePath } from '~/data/experience'
 
 const router = useRouter()
@@ -47,14 +48,10 @@ const pageSections = computed<NavItem[]>(() => {
   }
   const caseStudy = currentCase.value
   if (!caseStudy) return []
-  const demo = caseDemos[caseStudy.slug]
-  return caseStudy.sections.flatMap((section) => {
-    const items = [{ label: section.eyebrow || section.heading, to: `${routePath.value}#${section.anchor}` }]
-    if (demo?.afterAnchor === section.anchor) {
-      items.push({ label: demo.label, to: `${routePath.value}#${demo.anchor}` })
-    }
-    return items
-  })
+  return caseBlocks(caseStudy.slug, caseStudy.sections).map(block => ({
+    label: block.label,
+    to: `${routePath.value}#${block.anchor}`,
+  }))
 })
 
 const groupedNav = computed(() => {

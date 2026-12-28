@@ -11,7 +11,18 @@ import CaseDemoSection from '~/domains/cases/components/sections/CaseDemoSection
 import type { CaseImage, CaseSection, CaseStudy } from '~/domains/cases/data/types'
 import type { HomepageContent } from '~/data/homepage'
 import { openCaseLightboxKey } from '~/domains/cases/utils/lightbox'
-import { CONCIERA_URL, caseDemos, caseLiveLinks, conciera } from '~/data/console-homepage'
+import CaseArchitectureSection from '~/domains/cases/components/sections/CaseArchitectureSection.vue'
+import { caseBlocks } from '~/domains/cases/utils/case-blocks'
+import {
+  CONCIERA_DEMO_URL,
+  CONCIERA_URL,
+  caseArchitectures,
+  caseDemos,
+  caseHeroLinks,
+  caseHighlights,
+  caseLiveLinks,
+  conciera,
+} from '~/data/console-homepage'
 
 const nuxtLinkStub = {
   props: ['to'],
@@ -217,8 +228,8 @@ describe('case live product link', () => {
       global: heroGlobal,
     })
 
-    const live = wrapper.get(`a[href="${CONCIERA_URL}"]`)
-    expect(live.text()).toContain('Visit Conciera')
+    const live = wrapper.get(`a[href="${CONCIERA_DEMO_URL}"]`)
+    expect(live.text()).toContain('Try the live demo')
     expect(live.text()).toContain('(opens in a new tab)')
     expect(live.attributes('target')).toBe('_blank')
     expect(live.attributes('rel')).toBe('noopener noreferrer')
@@ -245,17 +256,101 @@ describe('case live product link', () => {
       global: { stubs: { ConsoleBookingDemo: true, ConsoleRail: { template: '<section><slot /></section>' } } },
     })
 
-    const live = wrapper.get(`a[href="${CONCIERA_URL}"]`)
+    const live = wrapper.get(`a[href="${CONCIERA_DEMO_URL}"]`)
     expect(live.text()).toContain('modestlogic.com')
     expect(live.attributes('target')).toBe('_blank')
     expect(wrapper.text()).toContain('This sandbox is scripted.')
   })
 
-  it('keeps the homepage link, the case link and the sandbox position in step', () => {
+  it('sends the homepage to the product site and the case page straight to its demo', () => {
     expect(CONCIERA_URL).toBe('https://modestlogic.com')
     expect(conciera.live.href).toBe(CONCIERA_URL)
-    expect(caseLiveLinks.conciera?.href).toBe(CONCIERA_URL)
-    // The sandbox follows the Directus section with this anchor.
-    expect(caseDemos.conciera?.afterAnchor).toBe('conversation')
+    expect(caseLiveLinks.conciera?.href).toBe('https://modestlogic.com/#demo')
+  })
+
+  it('swaps Contact for an in-page link and shows the figures under the hero', () => {
+    const wrapper = mount(CaseHero, {
+      props: {
+        caseStudy,
+        homepage,
+        liveLink: caseLiveLinks.conciera,
+        secondaryLink: caseHeroLinks.conciera,
+        highlights: caseHighlights.conciera,
+      },
+      global: heroGlobal,
+    })
+
+    expect(wrapper.find('a[href="/contact"]').exists()).toBe(false)
+    expect(wrapper.get('a[href="#architecture"]').text()).toBe('See the architecture')
+    expect(wrapper.findAll('dl dd').map(item => item.text())).toEqual(['4', '139', '1'])
+  })
+})
+
+describe('case page blocks', () => {
+  const sections = ['problem', 'design-decisions', 'testing'].map(anchor =>
+    section({ id: anchor, anchor, eyebrow: `Eyebrow ${anchor}` }),
+  )
+
+  it('puts the sandbox under the hero and the architecture before the decisions', () => {
+    expect(caseBlocks('conciera', sections).map(block => block.anchor)).toEqual([
+      'demo',
+      'problem',
+      'architecture',
+      'design-decisions',
+      'testing',
+    ])
+  })
+
+  it('keeps a coded block on the page when its Directus section is gone', () => {
+    const blocks = caseBlocks('conciera', sections.filter(item => item.anchor !== 'design-decisions'))
+    expect(blocks.map(block => block.anchor)).toEqual(['demo', 'problem', 'testing', 'architecture'])
+  })
+
+  it('leaves a case without coded blocks as its sections, labelled for the menu', () => {
+    const blocks = caseBlocks('some-other-case', sections)
+    expect(blocks.map(block => block.kind)).toEqual(['section', 'section', 'section'])
+    expect(blocks[0]?.label).toBe('Eyebrow problem')
+  })
+
+  it('has the anchor the hero button points at', () => {
+    expect(caseHeroLinks.conciera?.href).toBe(`#${caseArchitectures.conciera?.anchor}`)
+  })
+})
+
+describe('architecture diagram', () => {
+  const architecture = caseArchitectures.conciera!
+
+  function diagram() {
+    return mount(CaseArchitectureSection, {
+      props: { architecture },
+      global: { stubs: { ConsoleRail: { template: '<section><slot /></section>' } } },
+    })
+  }
+
+  it('opens on the booking rules and names what they withstand', () => {
+    const wrapper = diagram()
+    const detail = wrapper.get('#architecture-detail')
+    expect(detail.get('h3').text()).toBe('Confirmation and checks')
+    expect(detail.text()).toContain('A second tap on Confirm')
+    expect(wrapper.findAll('button[aria-pressed="true"]')).toHaveLength(1)
+  })
+
+  it('shows another part when it is picked', async () => {
+    const wrapper = diagram()
+    const model = wrapper.findAll('button').find(button => button.text().includes('Language model'))!
+    await model.trigger('click')
+
+    expect(model.attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('#architecture-detail').text()).toContain('It has no tool that creates, changes or cancels an appointment.')
+  })
+
+  it('gives every part a unique id, a role and something it withstands', () => {
+    const parts = architecture.layers.flatMap(layer => layer.parts)
+    expect(new Set(parts.map(part => part.id)).size).toBe(parts.length)
+    expect(parts.map(part => part.id)).toContain(architecture.initial)
+    for (const part of parts) {
+      expect(part.role.length).toBeGreaterThan(20)
+      expect(part.guards.length).toBeGreaterThan(0)
+    }
   })
 })

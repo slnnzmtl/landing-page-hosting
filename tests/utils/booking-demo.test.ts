@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   askFriday,
   bookedCount,
+  bookedLabel,
+  confirmAgain,
   confirmFriday,
   confirmThursday,
   diaryFor,
+  eventsFor,
   initialBooking,
   messagesFor,
   pickTime,
@@ -58,5 +61,43 @@ describe('booking sandbox state', () => {
     expect(pickTime(askFriday(), '9:00 pm').time).toBeNull()
     expect(pickTime(initialBooking, '2:00 pm')).toEqual(initialBooking)
     expect(confirmThursday(askFriday()).step).toBe('pick')
+  })
+
+  it('reads the visit back and waits for a yes before the transcript says confirmed', () => {
+    const picked = pickTime(askFriday(), '4:15 pm')
+    const before = messagesFor(picked).map(message => message.text)
+    expect(before.at(-1)).toBe('That’s a check-up on Friday at 4:15 pm. Shall I book it?')
+    expect(before.join(' ')).not.toContain('Confirmed')
+
+    const after = messagesFor(confirmFriday(picked)).map(message => message.text)
+    const yes = after.indexOf('Yes, please.')
+    expect(yes).toBeGreaterThan(after.indexOf('4:15 pm works.'))
+    expect(after[yes + 1]).toBe('Confirmed: Friday, 4:15 pm. Thursday 3:00 pm stays open.')
+  })
+
+  it('saves one visit however many times confirm is tapped', () => {
+    const done = confirmFriday(pickTime(askFriday(), '2:00 pm'))
+    const twice = confirmAgain(confirmAgain(done))
+    expect(bookedCount(twice)).toBe(1)
+    expect(bookedLabel(twice)).toBe('Friday, 2:00 pm')
+    expect(eventsFor(twice).filter(event => event.kind === 'write')).toHaveLength(1)
+    expect(eventsFor(twice).at(-1)?.kind).toBe('ignored')
+    // Nothing is booked yet, so there is nothing to repeat.
+    expect(confirmAgain(initialBooking)).toEqual(initialBooking)
+  })
+
+  it('logs a cancelled Thursday confirmation when the patient changes the day', () => {
+    expect(eventsFor(initialBooking).map(event => event.kind)).toEqual(['read', 'pending'])
+    expect(eventsFor(askFriday()).map(event => event.kind)).toEqual(['read', 'pending', 'cancelled', 'read'])
+
+    const kinds = eventsFor(confirmFriday(pickTime(askFriday(), '10:30 am'))).map(event => event.kind)
+    expect(kinds).toEqual(['read', 'pending', 'cancelled', 'read', 'pending', 'read', 'write'])
+    // The diary is read again right before the only write.
+    expect(kinds.at(-2)).toBe('read')
+  })
+
+  it('writes once on the Thursday path too', () => {
+    const kinds = eventsFor(confirmThursday(initialBooking)).map(event => event.kind)
+    expect(kinds).toEqual(['read', 'pending', 'read', 'write'])
   })
 })
